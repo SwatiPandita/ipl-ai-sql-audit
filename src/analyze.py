@@ -5,6 +5,7 @@ Usage:  python src/analyze.py                 (real model runs only)
 """
 import argparse
 import glob
+import json
 import os
 import sys
 
@@ -26,8 +27,104 @@ TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 OK = {"correct", "correct_refusal"}
 
 
+TRAP_TYPES = [   # (label, pattern searched in the question's trap note)
+    ("0-based overs", r"0-based"),
+    ("Extras and legal balls", r"wides|no-balls|byes|extra_type|legal"),
+    ("Name and venue variants", r"appears as|recorded as|bangalore|daredevils|renamed|no city"),
+    ("Misleading column (eliminator)", r"eliminator"),
+    ("Ties and LIMIT 1", r"level on"),
+    ("Dismissal rules", r"run outs?|dismissal"),
+    ("Data that does not exist", r"no salary|no match stage"),
+    ("Derived values", r"no bowling_team|gaps-and-islands"),
+    ("Integer division", r"integer division"),
+    ("Today's date", r"date\('now'\)"),
+]
+BOOT_N, BOOT_SEED = 5000, 7
+
+
 def pct(x):
     return f"{100 * x:.0f}%"
+
+
+def acc_of(df, model=None, mode=None):
+    d = df
+    if model is not None:
+        d = d[d["model"] == model]
+    if mode is not None:
+        d = d[d["mode"] == mode]
+    return d["ok"].mean()
+
+
+def uncertainty_lines(df, tags):
+    """Accuracy per run and the two headline gains, each with a 95% bootstrap interval."""
+    import numpy as np
+    ids = df["id"].unique()
+    # per-question accuracy table: rows = question, cols = (model, mode)
+    tab = df.groupby(["id", "model", "mode"])["ok"].mean().unstack(["model", "mode"])
+    rng = np.random.default_rng(BOOT_SEED)
+    draws = rng.integers(0, len(ids), size=(BOOT_N, len(ids)))
+    arr = tab.to_numpy()
+    boot = arr[draws].mean(axis=1)           # BOOT_N x columns
+    col = {c: i for i, c in enumerate(tab.columns)}
+
+    def ci(values, point):
+        lo, hi = np.percentile(values, [2.5, 97.5])
+        return f"{100 * point:.0f}% ({100 * lo:.0f} to {100 * hi:.0f})"
+
+    def gap(values, point):
+        lo, hi = np.percentile(values, [2.5, 97.5])
+        return f"{100 * point:+.0f} pts ({100 * lo:+.0f} to {100 * hi:+.0f})"
+
+    lines = ["", "## Uncertainty", "",
+             f"95% intervals from a bootstrap over questions ({BOOT_N} resamples of the "
+             f"{len(ids)} questions, all attempts of a question kept together).", "",
+             "| Run | Accuracy (95% interval) |", "|---|---:|"]
+    for tag in tags:
+        d = df[df["tag"] == tag]
+        c = col[(d["model"].iloc[0], d["mode"].iloc[0])]
+        lines.append(f"| {tag} | {ci(boot[:, c], arr[:, c].mean())} |")
+    models = list(dict.fromkeys(df["model"]))
+    modes = set(df["mode"])
+    effects = []
+    if {"schema", "notes"} <= modes:
+        for m in models:
+            if (m, "notes") in col and (m, "schema") in col:
+                a, b = col[(m, "schema")], col[(m, "notes")]
+                effects.append((f"Data dictionary, {m.split('/')[-1]}",
+                                gap(boot[:, b] - boot[:, a], arr[:, b].mean() - arr[:, a].mean())))
+    if len(models) == 2:
+        small, big = sorted(models, key=lambda m: acc_of(df, m, "schema"))
+        for mode in ("schema", "notes"):
+            if (small, mode) in col and (big, mode) in col:
+                a, b = col[(small, mode)], col[(big, mode)]
+                effects.append((f"Bigger model ({big.split('/')[-1]} vs {small.split('/')[-1]}), "
+                                f"{mode}", gap(boot[:, b] - boot[:, a],
+                                               arr[:, b].mean() - arr[:, a].mean())))
+    if effects:
+        lines += ["", "| Change | Effect on accuracy (95% interval) |", "|---|---:|"]
+        lines += [f"| {name} | {val} |" for name, val in effects]
+        lines += ["", "An interval that includes 0 means the change could be noise at this sample size."]
+    return lines
+
+
+def trap_lines(df):
+    """Accuracy on the questions behind each kind of data trap, with and without notes."""
+    import re
+    qs = {q["id"]: q for q in json.load(open(os.path.join(ROOT, "questions", "questions.json"),
+                                             encoding="utf-8"))}
+    rows = []
+    for label, pat in TRAP_TYPES:
+        ids = [i for i, q in qs.items() if q.get("trap") and re.search(pat, q["trap"], re.I)]
+        d = df[df["id"].isin(ids)]
+        if not len(d):
+            continue
+        cells = [pct(d[d["mode"] == m]["ok"].mean()) if (d["mode"] == m).any() else "-"
+                 for m in ("schema", "notes")]
+        rows.append(f"| {label} | {len(ids)} | " + " | ".join(cells) + " |")
+    return ["", "## Which data traps caused the errors", "",
+            "Questions are grouped by the trap written in `questions.json` (a question can have "
+            "two). Accuracy is pooled over all models and attempts.", "",
+            "| Trap | Questions | Schema only | With notes |", "|---|---:|---:|---:|"] + rows
 
 
 def style(ax):
@@ -174,6 +271,9 @@ def main():
         cells = [pct(d[d["category"] == c]["ok"].mean()) if (d["category"] == c).any() else "-"
                  for c in CATEGORIES]
         lines.append(f"| {tag} | " + " | ".join(cells) + " |")
+
+    lines += uncertainty_lines(df, tags)
+    lines += trap_lines(df)
 
     flags = df[df["flags"] != ""].assign(flag=lambda x: x["flags"].str.split(";")).explode("flag")
     if len(flags):
