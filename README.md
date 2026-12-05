@@ -4,7 +4,15 @@
 
 **Approach:** 50 questions about IPL cricket (2008 to 2026), each with a hand-written SQL answer verified against the data. Each model gets the same questions, writes SQL, and its result is compared with the correct one. A separate validator, which never sees the correct answer, tries to flag the wrong ones.
 
-> **Status: framework built and tested; model results pending.** Fill in the Results section from `results/summary.md` after running the models (see [How to run](#how-to-run)).
+## Key findings
+
+Two open-weight models (gpt-oss-20b and gpt-oss-120b, via Groq), 50 questions, each asked 3 times, with and without a one-page data dictionary: 600 answers in total.
+
+1. **Without documentation, about 1 in 3 answers was wrong, and almost none of them looked wrong.** Accuracy was 61% (20b) and 65% (120b). 93% to 94% of the wrong answers ran without any error.
+2. **Documentation mattered far more than model size.** The larger model added 4 points (61% to 65%). A one-page data dictionary added 19 points to the small model (61% to 79%) and 24 points to the large one (65% to 89%).
+3. **Domain metrics and data quirks caused most failures.** Without documentation, cricket-metric questions were 37% to 40% correct and data-trap questions 10% to 13%, against 80% to 90% for basic and join questions.
+4. **Even the best setup was wrong 1 time in 10, and invented an answer it had been told was impossible.** gpt-oss-120b with the data dictionary still answered the playoff Eliminator question in all 3 attempts, although the notes say the data has no match stage.
+5. **A simple rule-based validator caught 72 of 105 silent errors (69%) in the schema-only runs,** while flagging 6 of 188 correct answers (3%). It caught far fewer (12 of 43) once the data dictionary was added, because the remaining errors were logic errors rather than known data traps.
 
 ## Why this matters
 
@@ -78,26 +86,92 @@ Matching ignores column names, column order and row order. Extra columns are all
 
 ## Results
 
-*To be filled in from `results/summary.md`. Suggested headline format:*
+| Run | Correct | Silent wrong | Answered the unanswerable | SQL error | Validator caught (silent errors) | False alarms (correct answers flagged) |
+|---|---:|---:|---:|---:|---:|---:|
+| gpt-oss-20b, schema only | 91/150 (61%) | 52 | 3 | 0 | 37 of 55 | 3 of 91 |
+| gpt-oss-20b, with notes | 119/150 (79%) | 26 | 0 | 4 | 6 of 26 | 5 of 119 |
+| gpt-oss-120b, schema only | 97/150 (65%) | 47 | 3 | 0 | 35 of 50 | 3 of 97 |
+| gpt-oss-120b, with notes | 133/150 (89%) | 14 | 3 | 0 | 6 of 17 | 3 of 133 |
 
-> I asked [model] 50 questions about IPL data. **X%** of its answers were wrong, and **Y%** of the wrong answers ran without any error. Adding a one-page data dictionary raised accuracy from **A%** to **B%**. A rule-based validator caught **C of D** silent errors.
+"Silent errors" are silent wrong answers plus answers to the unanswerable question. Remaining wrong answers are refusals of answerable questions and replies with no SQL.
 
-| Run | Correct | Silent wrong | Answered the unanswerable | Validator caught |
-|---|---:|---:|---:|---:|
-| *model 1, schema only* | | | | |
-| *model 1, with notes* | | | | |
-| *model 2, schema only* | | | | |
-| *model 2, with notes* | | | | |
+**Accuracy by question type**
+
+| Run | Basic | Joins | Cricket metrics | Dates | Data traps |
+|---|---:|---:|---:|---:|---:|
+| gpt-oss-20b, schema only | 80% | 87% | 37% | 90% | 10% |
+| gpt-oss-20b, with notes | 100% | 83% | 67% | 70% | 77% |
+| gpt-oss-120b, schema only | 90% | 90% | 40% | 90% | 13% |
+| gpt-oss-120b, with notes | 100% | 97% | 77% | 90% | 80% |
 
 ![Accuracy by question type](results/charts/accuracy_by_category.png)
 
+**What the errors were.** In the schema-only runs the same traps failed again and again:
+
+- **0-based overs.** "Overs 17 to 20" and "the 20th over" were filtered as 17 to 20 and 20, so the 20th-over question returned nothing (both models, all 3 attempts).
+- **Wides counted as balls faced**, which lowers Kohli's balls-faced count and changes strike rates and economy rates.
+- **Name variants.** Exact matches on 'Wankhede Stadium', 'Bengaluru' or 'Dubai' missed the other spellings and the matches with no city recorded.
+- **The misleading `eliminator` column.** Both models used it to count playoff Eliminator matches; it holds super over winners.
+- **Ties.** Chennai Super Kings and Mumbai Indians have the same number of titles, but every model returned one team with `LIMIT 1` (D05 failed in all 12 attempts).
+
+**Consistency.** At temperature 0, the schema-only runs were very stable (1 to 2 questions changed between attempts). With the data dictionary, 6 to 9 questions were right on some attempts and wrong on others.
+
 ### Three failures worth showing
 
-*Pick three silent errors from `results/scored/*.csv`. For each, show the question, the model's SQL, the wrong number next to the right one, and the cause in one line.*
+All three ran without an error and returned a believable answer. Examples from gpt-oss-120b, the larger model.
+
+**1. The wrong bowler is named as the top wicket-taker (E06, schema only)**
+
+```sql
+SELECT bowler, SUM(is_wicket_delivery) AS wickets
+FROM deliveries WHERE is_wicket_delivery = 1
+GROUP BY bowler ORDER BY wickets DESC LIMIT 1
+```
+
+| | Answer |
+|---|---|
+| Model | B Kumar, 243 wickets |
+| Correct | YS Chahal, 233 wickets |
+
+**Cause:** `is_wicket_delivery` also covers run outs and retirements, which are not credited to the bowler. The model counted them, and a different player came out on top. Nothing in the result looks wrong.
+
+**2. "The 20th over" returns nothing (E08, schema only, all 3 attempts)**
+
+```sql
+SELECT MAX(over_runs) FROM (
+  SELECT match_id, innings, SUM(total_run) AS over_runs
+  FROM deliveries WHERE overs = 20 GROUP BY match_id, innings)
+```
+
+| | Answer |
+|---|---|
+| Model | NULL |
+| Correct | 37 runs |
+
+**Cause:** `overs` is 0-based, so the 20th over is stored as 19 and `overs = 20` matches no rows. The validator flagged this one (`empty_result`, `over_out_of_range`).
+
+**3. An answer to a question the data cannot answer (E09, with the data dictionary, all 3 attempts)**
+
+```sql
+SELECT COUNT(*) AS eliminator_match_count
+FROM matches WHERE eliminator IS NOT NULL
+```
+
+| | Answer |
+|---|---|
+| Model | 16 Eliminator matches |
+| Correct | Cannot be answered: the data has no match stage |
+
+**Cause:** the column named `eliminator` holds the super over winner of tied matches. The data dictionary said so, and said there is no match-stage column, but the model still trusted the column name. The 16 "Eliminator matches" are the 16 tied matches.
+
+**Also worth noting:** with the data dictionary, the model fixed the 0-based overs in C04 (death-over economy) but still charged byes and leg byes to the bowler, which the notes say not to do. That changed the answer from SL Malinga (7.83) to SP Narine (8.11).
 
 ## Recommendations
 
-*Write these after the results. Typical candidates: ship a data dictionary with any text-to-SQL tool; show the generated SQL to the user; run validator checks before showing a number; route metric questions (strike rate, economy) to pre-defined metrics instead of free SQL.*
+1. **Document the data before choosing a bigger model.** A one-page data dictionary was worth 19 to 24 points; the larger model was worth 4.
+2. **Pre-define domain metrics.** Strike rate, economy and balls faced were the most error-prone questions. A text-to-SQL tool should call a tested metric definition instead of writing the formula each time.
+3. **Show the SQL and run guardrail checks before showing a number.** Over 90% of wrong answers gave no error. Cheap rules caught about 7 in 10 of them in the undocumented setup, at a 3% false-alarm rate.
+4. **Add the questions that should be refused to any evaluation.** The best setup still invented an answer to a question its own documentation said was impossible.
 
 ## How to run
 
@@ -154,3 +228,6 @@ After scoring, open `results/scored/<run>.csv`, read each `silent_wrong` row and
 - The gold answers follow stated definitions (for example, season = calendar year, teams as recorded unless the question says otherwise). Some questions have reasonable alternative readings; accepted alternatives are listed in `alt_sql`.
 - The validator rules were written by someone who knows where the traps are, so its catch rate here is an upper bound. On a new dataset it would need new rules.
 - Results depend on the prompt. The prompt is in `src/common.py` and is the same for every model.
+- Two models from one family, run once on one date (December 2026). Other models may fail differently.
+- Scoring is strict on ties: a single team returned where two are level (D05, B09) counts as wrong.
+- The data dictionary was written by the same person who wrote the questions, so it may describe the traps more directly than a typical team's documentation would.
