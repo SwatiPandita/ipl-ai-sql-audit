@@ -21,6 +21,43 @@
 | openai-gpt-oss-20b__notes | 100% | 83% | 67% | 70% | 77% |
 | openai-gpt-oss-20b__schema | 80% | 87% | 37% | 90% | 10% |
 
+## Uncertainty
+
+95% intervals from a bootstrap over questions (5000 resamples of the 50 questions, all attempts of a question kept together).
+
+| Run | Accuracy (95% interval) |
+|---|---:|
+| openai-gpt-oss-120b__notes | 89% (81 to 95) |
+| openai-gpt-oss-120b__schema | 65% (51 to 78) |
+| openai-gpt-oss-20b__notes | 79% (69 to 89) |
+| openai-gpt-oss-20b__schema | 61% (47 to 73) |
+
+| Change | Effect on accuracy (95% interval) |
+|---|---:|
+| Data dictionary, gpt-oss-120b | +24 pts (+14 to +35) |
+| Data dictionary, gpt-oss-20b | +19 pts (+5 to +32) |
+| Bigger model (gpt-oss-120b vs gpt-oss-20b), schema | +4 pts (-2 to +11) |
+| Bigger model (gpt-oss-120b vs gpt-oss-20b), notes | +9 pts (+1 to +19) |
+
+An interval that includes 0 means the change could be noise at this sample size.
+
+## Which data traps caused the errors
+
+Questions are grouped by the trap written in `questions.json` (a question can have two). Accuracy is pooled over all models and attempts.
+
+| Trap | Questions | Schema only | With notes |
+|---|---:|---:|---:|
+| 0-based overs | 4 | 25% | 67% |
+| Extras and legal balls | 6 | 0% | 75% |
+| Name and venue variants | 7 | 57% | 81% |
+| Misleading column (eliminator) | 3 | 0% | 50% |
+| Ties and LIMIT 1 | 2 | 17% | 25% |
+| Dismissal rules | 4 | 54% | 79% |
+| Data that does not exist | 2 | 50% | 75% |
+| Derived values | 2 | 75% | 75% |
+| Integer division | 1 | 100% | 100% |
+| Today's date | 1 | 100% | 83% |
+
 ## Validator flags
 
 | Flag | Meaning | Times raised | On wrong answers |
@@ -206,6 +243,8 @@
 | openai-gpt-oss-20b__schema | E10 | 1 | silent_wrong | name_variants | How many matches have been played in Dubai? |
 | openai-gpt-oss-20b__schema | E10 | 2 | silent_wrong | name_variants | How many matches have been played in Dubai? |
 | openai-gpt-oss-20b__schema | E10 | 3 | silent_wrong | name_variants | How many matches have been played in Dubai? |
+
+![Documentation vs model size](charts/headline.png)
 
 ![Accuracy by question type](charts/accuracy_by_category.png)
 

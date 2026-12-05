@@ -13,7 +13,7 @@
 Two open-weight models (gpt-oss-20b and gpt-oss-120b, via Groq), 50 questions, each asked 3 times, with and without a one-page data dictionary: 600 answers in total.
 
 1. **Without documentation, about 1 in 3 answers was wrong, and almost none of them looked wrong.** Accuracy was 61% (20b) and 65% (120b). 93% to 94% of the wrong answers ran without any error.
-2. **Documentation mattered far more than model size.** The larger model added 4 points (61% to 65%). A one-page data dictionary added 19 points to the small model (61% to 79%) and 24 points to the large one (65% to 89%).
+2. **Documentation mattered far more than model size.** The larger model added 4 points (61% to 65%; 95% interval −2 to +11, so it could be noise). A one-page data dictionary added 19 points to the small model (61% to 79%; interval +5 to +32) and 24 points to the large one (65% to 89%; interval +14 to +35).
 3. **Domain metrics and data quirks caused most failures.** Without documentation, cricket-metric questions were 37% to 40% correct and data-trap questions 10% to 13%, against 80% to 90% for basic and join questions.
 4. **Even the best setup was wrong 1 time in 10, and invented an answer it had been told was impossible.** gpt-oss-120b with the data dictionary still answered the playoff Eliminator question in all 3 attempts, although the notes say the data has no match stage.
 5. **A simple rule-based validator caught 72 of 105 silent errors (69%) in the schema-only runs,** while flagging 6 of 188 correct answers (3%). It caught far fewer (12 of 43) once the data dictionary was added, because the remaining errors were logic errors rather than known data traps.
@@ -118,6 +118,29 @@ Matching ignores column names, column order and row order. Extra columns are all
 - **The misleading `eliminator` column.** Both models used it to count playoff Eliminator matches; it holds super over winners.
 - **Ties.** Chennai Super Kings and Mumbai Indians have the same number of titles, but every model returned one team with `LIMIT 1` (D05 failed in all 12 attempts).
 
+**How sure are these numbers?** With 50 questions, one question is 2 points, so every figure has a margin. The intervals below come from a bootstrap over questions (5,000 resamples, all attempts of a question kept together). The documentation effect stays clearly above zero for both models; the effect of the bigger model without documentation does not.
+
+| Change | Effect on accuracy | 95% interval |
+|---|---:|---:|
+| Data dictionary, gpt-oss-20b | +19 pts | +5 to +32 |
+| Data dictionary, gpt-oss-120b | +24 pts | +14 to +35 |
+| Bigger model, schema only | +4 pts | −2 to +11 |
+| Bigger model, with notes | +9 pts | +1 to +19 |
+
+**Which traps the data dictionary fixed.** Questions grouped by the trap written in `questions.json`; accuracy pooled over both models and all attempts. The notes fixed the mechanical traps (extras, 0-based overs) but not ties or the misleading `eliminator` column, where the model had to distrust a column name or question its own `LIMIT 1`.
+
+| Trap | Questions | Schema only | With notes |
+|---|---:|---:|---:|
+| Extras and legal balls (wides, no-balls, byes) | 6 | 0% | 75% |
+| 0-based overs | 4 | 25% | 67% |
+| Misleading column (`eliminator`) | 3 | 0% | 50% |
+| Ties and `LIMIT 1` | 2 | 17% | 25% |
+| Name and venue variants | 7 | 57% | 81% |
+| Dismissal rules (run outs, retirements) | 4 | 54% | 79% |
+| Data that does not exist | 2 | 50% | 75% |
+
+Small groups (2 to 7 questions), so read these as directions, not precise rates. Full table in `results/summary.md`.
+
 **Consistency.** At temperature 0, the schema-only runs were very stable (1 to 2 questions changed between attempts). With the data dictionary, 6 to 9 questions were right on some attempts and wrong on others.
 
 ### Three failures worth showing
@@ -177,6 +200,16 @@ FROM matches WHERE eliminator IS NOT NULL
 3. **Show the SQL and run guardrail checks before showing a number.** Over 90% of wrong answers gave no error. Cheap rules caught about 7 in 10 of them in the undocumented setup, at a 3% false-alarm rate.
 4. **Add the questions that should be refused to any evaluation.** The best setup still invented an answer to a question its own documentation said was impossible.
 
+## Quick check (no API key, no data download)
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest -q          # 16 checks: SQL extraction, answer matching, validator rules, question bank, README numbers
+python src/analyze.py        # rebuilds results/summary.md from the committed results
+```
+
+The same checks run on GitHub on every push (`.github/workflows/tests.yml`). One of them recounts the committed results and fails if they stop matching the numbers in this README.
+
 ## How to run
 
 ```bash
@@ -224,13 +257,14 @@ After scoring, open `results/scored/<run>.csv`, read each `silent_wrong` row and
 │   ├── validator.py           warning flags that do not use the correct answer
 │   ├── score.py               compares with gold, assigns outcomes
 │   └── analyze.py             summary tables and charts
+├── tests/test_pipeline.py     checks that need no API key or database
 ├── results/                   runs/, scored/, charts/, summary.md (created when you run)
 └── data/                      raw CSVs and ipl.db (not committed)
 ```
 
 ## Limits
 
-- 50 questions is enough to compare models and spot patterns, not to give precise error rates. With 50 questions, one question is 2 points of accuracy.
+- 50 questions is enough to compare models and spot patterns, not to give precise error rates. With 50 questions, one question is 2 points of accuracy; see the 95% intervals under Results.
 - The gold answers follow stated definitions (for example, season = calendar year, teams as recorded unless the question says otherwise). Some questions have reasonable alternative readings; accepted alternatives are listed in `alt_sql`.
 - The validator rules were written by someone who knows where the traps are, so its catch rate here is an upper bound. On a new dataset it would need new rules.
 - Results depend on the prompt. The prompt is in `src/common.py` and is the same for every model.
