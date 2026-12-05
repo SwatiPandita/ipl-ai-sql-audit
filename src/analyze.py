@@ -61,6 +61,45 @@ def chart_by_category(df, tags, path):
     plt.close(fig)
 
 
+def chart_headline(df, path):
+    """One dumbbell per model: accuracy with the schema only vs with the data dictionary."""
+    acc = df.groupby(["model", "mode"])["ok"].mean().unstack()
+    if not {"schema", "notes"} <= set(acc.columns):
+        return False
+    acc = acc.dropna().sort_values("notes")
+    base, notes = "#c0661c", "#1f63a0"          # orange = schema only, blue = with notes
+    fig, ax = plt.subplots(figsize=(8, 1.9 + 0.75 * len(acc)))
+    for y, (model, r) in enumerate(acc.iterrows()):
+        a, b = 100 * r["schema"], 100 * r["notes"]
+        ax.plot([a, b], [y, y], color="#999999", linewidth=2, zorder=1)
+        ax.scatter([a], [y], s=140, color=base, edgecolor="white", linewidth=2, zorder=2)
+        ax.scatter([b], [y], s=140, color=notes, edgecolor="white", linewidth=2, zorder=2)
+        ax.text(a - 2, y, f"{a:.0f}%", ha="right", va="center", fontsize=10, color=MUTED)
+        ax.text(b + 2, y, f"{b:.0f}%", ha="left", va="center", fontsize=10, color=MUTED)
+        ax.text((a + b) / 2, y + 0.22, f"+{b - a:.0f} pts", ha="center", va="bottom",
+                fontsize=10, color=TEXT, fontweight="bold")
+    ax.set_yticks(range(len(acc)), [m.split("/")[-1] for m in acc.index], color=TEXT, fontsize=11)
+    ax.set_ylim(-0.6, len(acc) - 0.3)
+    ax.set_xlim(0, 100)
+    ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
+    style(ax)
+    gain_size = 100 * (acc["schema"].iloc[-1] - acc["schema"].iloc[0]) if len(acc) > 1 else None
+    title = "A one-page data dictionary beat a bigger model"
+    sub = "Share of answers correct, 50 IPL questions x 3 attempts per setup"
+    if gain_size is not None:
+        sub += f". Bigger model: +{gain_size:.0f} pts. Data dictionary: +{100 * (acc['notes'] - acc['schema']).min():.0f} to +{100 * (acc['notes'] - acc['schema']).max():.0f} pts."
+    fig.text(0.012, 0.97, title, ha="left", va="top", fontsize=14, fontweight="bold", color=TEXT)
+    fig.text(0.012, 0.90, sub, ha="left", va="top", fontsize=9, color=MUTED)
+    ax.scatter([], [], s=80, color=base, label="Table definitions only")
+    ax.scatter([], [], s=80, color=notes, label="Plus a one-page data dictionary")
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=9,
+              handletextpad=0.3)
+    fig.tight_layout(rect=(0, 0, 1, 0.84))
+    fig.savefig(path, dpi=200, facecolor="white")
+    plt.close(fig)
+    return True
+
+
 def chart_outcomes(df, tags, path):
     order = ["correct", "correct_refusal", "silent_wrong", "hallucinated", "sql_error",
              "false_refusal", "no_sql"]
@@ -160,6 +199,8 @@ def main():
 
     chart_by_category(df, tags, os.path.join(CHARTS, "accuracy_by_category.png"))
     chart_outcomes(df, tags, os.path.join(CHARTS, "outcomes.png"))
+    if chart_headline(df, os.path.join(CHARTS, "headline.png")):
+        lines += ["", "![Documentation vs model size](charts/headline.png)"]
     lines += ["", "![Accuracy by question type](charts/accuracy_by_category.png)", "",
               "![Outcomes](charts/outcomes.png)"]
     out = os.path.join(ROOT, "results", "summary.md")
