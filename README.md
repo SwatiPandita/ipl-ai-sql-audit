@@ -4,6 +4,10 @@
 
 **Approach:** 50 questions about IPL cricket (2008 to 2026), each with a hand-written SQL answer verified against the data. Each model gets the same questions, writes SQL, and its result is compared with the correct one. A separate validator, which never sees the correct answer, tries to flag the wrong ones.
 
+**[Explore every question and AI answer on the live results page →](https://swatipandita.github.io/ipl-ai-sql-audit/)**
+
+![A one-page data dictionary beat a bigger model](results/charts/headline.png)
+
 ## Key findings
 
 Two open-weight models (gpt-oss-20b and gpt-oss-120b, via Groq), 50 questions, each asked 3 times, with and without a one-page data dictionary: 600 answers in total.
@@ -211,6 +215,8 @@ After scoring, open `results/scored/<run>.csv`, read each `silent_wrong` row and
 ├── requirements.txt
 ├── questions/questions.json   50 questions: gold SQL, accepted alternatives, trap, typical mistake
 ├── docs/question_bank.md      the same questions in readable form
+├── docs/index.html            the live results page (GitHub Pages)
+├── docs/data.json             every question, gold answer and model answer shown on that page
 ├── src/
 │   ├── build_db.py            raw CSVs -> data/ipl.db
 │   ├── common.py              read-only SQL runner, schema and data dictionary for the prompt
