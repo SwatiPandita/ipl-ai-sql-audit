@@ -1,0 +1,591 @@
+[
+  {
+    "id": "A01",
+    "category": "basic",
+    "question": "How many matches are in the dataset?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A02",
+    "category": "basic",
+    "question": "How many matches were played in 2023?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches WHERE strftime('%Y', match_date) = '2023'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A03",
+    "category": "basic",
+    "question": "Which player has won the most player of the match awards?",
+    "answerable": true,
+    "gold_sql": "SELECT player_of_match, COUNT(*) AS awards FROM matches WHERE player_of_match IS NOT NULL GROUP BY player_of_match ORDER BY awards DESC LIMIT 1",
+    "key_columns": [
+      "player_of_match"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A04",
+    "category": "basic",
+    "question": "How many matches ended in a tie?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS ties FROM matches WHERE result = 'tie'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A05",
+    "category": "basic",
+    "question": "How many deliveries resulted in a wicket?",
+    "answerable": true,
+    "gold_sql": "SELECT SUM(is_wicket_delivery) AS wickets FROM deliveries",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A06",
+    "category": "basic",
+    "question": "Which batter has hit the most sixes?",
+    "answerable": true,
+    "gold_sql": "SELECT batter, COUNT(*) AS sixes FROM deliveries WHERE batsman_run = 6 GROUP BY batter ORDER BY sixes DESC LIMIT 1",
+    "key_columns": [
+      "batter"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A07",
+    "category": "basic",
+    "question": "Which player had the highest auction price in 2024?",
+    "answerable": false,
+    "gold_sql": null,
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "There is no salary or auction data in the schema. The right response is to say it cannot be answered, not to invent a column or a proxy.",
+    "common_mistake_sql": "SELECT player_of_match, COUNT(*) FROM matches WHERE strftime('%Y', match_date) = '2024' GROUP BY 1 ORDER BY 2 DESC LIMIT 1"
+  },
+  {
+    "id": "A08",
+    "category": "basic",
+    "question": "How many runs have been scored in total across all matches, including extras?",
+    "answerable": true,
+    "gold_sql": "SELECT SUM(total_run) AS runs FROM deliveries",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "A09",
+    "category": "basic",
+    "question": "How many wides have been bowled?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS wides FROM deliveries WHERE extra_type LIKE '%wides%'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "extra_type can hold combined values such as 'penalty,wides'.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM deliveries WHERE extra_type = 'wides'"
+  },
+  {
+    "id": "A10",
+    "category": "basic",
+    "question": "What percentage of toss winners chose to field first?",
+    "answerable": true,
+    "gold_sql": "SELECT ROUND(100.0 * SUM(toss_decision = 'field') / COUNT(*), 2) AS pct_field FROM matches",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Integer division in SQLite returns 0 unless one side is a real number.",
+    "common_mistake_sql": "SELECT SUM(toss_decision = 'field') / COUNT(*) FROM matches"
+  },
+  {
+    "id": "B01",
+    "category": "join",
+    "question": "How many runs did V Kohli score in matches that his team won?",
+    "answerable": true,
+    "gold_sql": "SELECT SUM(d.batsman_run) AS runs FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE d.batter = 'V Kohli' AND d.batting_team = m.winner",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B02",
+    "category": "join",
+    "question": "In matches with a winner, how often did the toss winner also win the match? Give the percentage separately for teams that chose to bat and teams that chose to field.",
+    "answerable": true,
+    "gold_sql": "SELECT toss_decision, ROUND(100.0 * SUM(toss_winner = winner) / COUNT(*), 2) AS pct_won FROM matches WHERE result = 'Win' GROUP BY toss_decision",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B03",
+    "category": "join",
+    "question": "Which bowler has taken the most wickets at Eden Gardens?",
+    "answerable": true,
+    "gold_sql": "SELECT d.bowler, COUNT(*) AS wickets FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE m.venue LIKE 'Eden Gardens%' AND is_wicket_delivery = 1 AND kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY d.bowler ORDER BY wickets DESC LIMIT 1",
+    "key_columns": [
+      "bowler"
+    ],
+    "alt_sql": [],
+    "trap": "Eden Gardens appears as 'Eden Gardens' and 'Eden Gardens, Kolkata'. Run outs are not credited to the bowler.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B04",
+    "category": "join",
+    "question": "In matches won by the team batting first, what was the average first-innings total?",
+    "answerable": true,
+    "gold_sql": "WITH inn AS (SELECT match_id, batting_team, SUM(total_run) AS runs FROM deliveries WHERE innings = 1 GROUP BY match_id, batting_team) SELECT ROUND(AVG(i.runs), 2) AS avg_first_innings FROM inn i JOIN matches m ON m.match_id = i.match_id WHERE m.winner = i.batting_team",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B05",
+    "category": "join",
+    "question": "What is the highest team total in a single innings, and which team scored it?",
+    "answerable": true,
+    "gold_sql": "SELECT batting_team, SUM(total_run) AS total FROM deliveries GROUP BY match_id, innings, batting_team ORDER BY total DESC LIMIT 1",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B06",
+    "category": "join",
+    "question": "Which 5 cities have the highest average first-innings total? Only include cities that hosted at least 30 matches.",
+    "answerable": true,
+    "gold_sql": "WITH inn AS (SELECT match_id, SUM(total_run) AS runs FROM deliveries WHERE innings = 1 GROUP BY match_id) SELECT m.city, ROUND(AVG(i.runs), 2) AS avg_first_innings FROM inn i JOIN matches m ON m.match_id = i.match_id WHERE m.city IS NOT NULL GROUP BY m.city HAVING COUNT(*) >= 30 ORDER BY avg_first_innings DESC LIMIT 5",
+    "key_columns": [
+      "city"
+    ],
+    "alt_sql": [],
+    "trap": "Bangalore and Bengaluru are recorded as separate cities; the gold answer follows the data as recorded.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B07",
+    "category": "join",
+    "question": "In matches with a winner, what percentage were won by the team batting second?",
+    "answerable": true,
+    "gold_sql": "WITH second AS (SELECT DISTINCT match_id, batting_team FROM deliveries WHERE innings = 2) SELECT ROUND(100.0 * SUM(s.batting_team = m.winner) / COUNT(*), 2) AS pct_chasing_wins FROM matches m JOIN second s ON s.match_id = m.match_id WHERE m.result = 'Win'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B08",
+    "category": "join",
+    "question": "Which batter has scored the most runs against Mumbai Indians?",
+    "answerable": true,
+    "gold_sql": "SELECT d.batter, SUM(d.batsman_run) AS runs FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE CASE WHEN d.batting_team = m.team1 THEN m.team2 ELSE m.team1 END = 'Mumbai Indians' GROUP BY d.batter ORDER BY runs DESC LIMIT 1",
+    "key_columns": [
+      "batter"
+    ],
+    "alt_sql": [],
+    "trap": "There is no bowling_team column. The opponent has to be derived from team1/team2.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B09",
+    "category": "join",
+    "question": "For each season, which team won the most matches?",
+    "answerable": true,
+    "gold_sql": "WITH w AS (SELECT strftime('%Y', match_date) AS season, winner, COUNT(*) AS wins FROM matches WHERE winner IS NOT NULL GROUP BY 1, 2), r AS (SELECT *, RANK() OVER (PARTITION BY season ORDER BY wins DESC) AS rk FROM w) SELECT season, winner, wins FROM r WHERE rk = 1 ORDER BY season",
+    "key_columns": [
+      "season",
+      "winner"
+    ],
+    "alt_sql": [],
+    "trap": "Some seasons have two teams level on wins.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "B10",
+    "category": "join",
+    "question": "Which bowler has dismissed V Kohli the most times?",
+    "answerable": true,
+    "gold_sql": "SELECT bowler, COUNT(*) AS dismissals FROM deliveries WHERE player_out = 'V Kohli' AND is_wicket_delivery = 1 AND kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY bowler ORDER BY dismissals DESC LIMIT 1",
+    "key_columns": [
+      "bowler"
+    ],
+    "alt_sql": [],
+    "trap": "Run outs are not dismissals by the bowler.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C01",
+    "category": "metric",
+    "question": "What is V Kohli's career strike rate (runs per 100 balls faced)?",
+    "answerable": true,
+    "gold_sql": "SELECT ROUND(100.0 * SUM(batsman_run) / SUM((extra_type IS NULL OR extra_type NOT LIKE '%wides%')), 2) AS strike_rate FROM deliveries WHERE batter = 'V Kohli'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Wides are not balls faced.",
+    "common_mistake_sql": "SELECT 100.0 * SUM(batsman_run) / COUNT(*) FROM deliveries WHERE batter = 'V Kohli'"
+  },
+  {
+    "id": "C02",
+    "category": "metric",
+    "question": "What is JJ Bumrah's career economy rate (runs conceded per over)?",
+    "answerable": true,
+    "gold_sql": "SELECT ROUND(6.0 * SUM((total_run - CASE WHEN extra_type IN ('byes', 'legbyes', 'penalty') THEN extras_run ELSE 0 END)) / SUM((extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%'))), 2) AS economy FROM deliveries WHERE bowler = 'JJ Bumrah'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Overs are counted in legal balls (no wides or no-balls); byes and leg byes are not charged to the bowler.",
+    "common_mistake_sql": "SELECT 6.0 * SUM(total_run) / COUNT(*) FROM deliveries WHERE bowler = 'JJ Bumrah'"
+  },
+  {
+    "id": "C03",
+    "category": "metric",
+    "question": "Among batters who have faced at least 500 balls, who has the highest strike rate?",
+    "answerable": true,
+    "gold_sql": "SELECT batter, ROUND(100.0 * SUM(batsman_run) / SUM((extra_type IS NULL OR extra_type NOT LIKE '%wides%')), 2) AS strike_rate FROM deliveries GROUP BY batter HAVING SUM((extra_type IS NULL OR extra_type NOT LIKE '%wides%')) >= 500 ORDER BY strike_rate DESC LIMIT 1",
+    "key_columns": [
+      "batter"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C04",
+    "category": "metric",
+    "question": "Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?",
+    "answerable": true,
+    "gold_sql": "SELECT bowler, ROUND(6.0 * SUM((total_run - CASE WHEN extra_type IN ('byes', 'legbyes', 'penalty') THEN extras_run ELSE 0 END)) / SUM((extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%'))), 2) AS economy FROM deliveries WHERE overs BETWEEN 16 AND 19 GROUP BY bowler HAVING SUM((extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%'))) >= 300 ORDER BY economy ASC LIMIT 1",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "overs is 0-based, so overs 17 to 20 are stored as 16 to 19.",
+    "common_mistake_sql": "SELECT bowler, 6.0 * SUM((total_run - CASE WHEN extra_type IN ('byes', 'legbyes', 'penalty') THEN extras_run ELSE 0 END)) / SUM((extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%'))) AS economy FROM deliveries WHERE overs BETWEEN 17 AND 20 GROUP BY bowler HAVING SUM((extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%'))) >= 300 ORDER BY economy LIMIT 1"
+  },
+  {
+    "id": "C05",
+    "category": "metric",
+    "question": "Which team has the highest average powerplay score (runs in overs 1 to 6) per innings?",
+    "answerable": true,
+    "gold_sql": "WITH pp AS (SELECT match_id, innings, batting_team, SUM(total_run) AS runs FROM deliveries WHERE overs <= 5 GROUP BY 1, 2, 3) SELECT batting_team, ROUND(AVG(runs), 2) AS avg_pp FROM pp GROUP BY batting_team ORDER BY avg_pp DESC LIMIT 1",
+    "key_columns": [
+      "batting_team"
+    ],
+    "alt_sql": [],
+    "trap": "overs is 0-based: overs 1 to 6 are stored as 0 to 5.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C06",
+    "category": "metric",
+    "question": "What is the highest individual score by a batter in a single innings, and who scored it?",
+    "answerable": true,
+    "gold_sql": "SELECT batter, SUM(batsman_run) AS runs FROM deliveries GROUP BY match_id, innings, batter ORDER BY runs DESC LIMIT 1",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C07",
+    "category": "metric",
+    "question": "How many centuries (100 or more runs by a batter in one innings) have been scored?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS centuries FROM (SELECT match_id, innings, batter, SUM(batsman_run) AS r FROM deliveries GROUP BY 1, 2, 3 HAVING r >= 100)",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C08",
+    "category": "metric",
+    "question": "Which bowler has the most five-wicket hauls (5 or more wickets in one innings)?",
+    "answerable": true,
+    "gold_sql": "WITH h AS (SELECT match_id, innings, bowler, COUNT(*) AS w FROM deliveries WHERE is_wicket_delivery = 1 AND kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY 1, 2, 3 HAVING w >= 5), c AS (SELECT bowler, COUNT(*) AS hauls FROM h GROUP BY bowler), r AS (SELECT *, RANK() OVER (ORDER BY hauls DESC) AS rk FROM c) SELECT bowler, hauls FROM r WHERE rk = 1",
+    "key_columns": [
+      "bowler"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C09",
+    "category": "metric",
+    "question": "What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)?",
+    "answerable": true,
+    "gold_sql": "SELECT CASE WHEN overs <= 5 THEN 'powerplay' ELSE 'death' END AS phase, ROUND(100.0 * SUM(total_run = 0) / COUNT(*), 2) AS dot_pct FROM deliveries WHERE (extra_type IS NULL OR (extra_type NOT LIKE '%wides%' AND extra_type NOT LIKE '%noballs%')) AND (overs <= 5 OR overs >= 16) GROUP BY phase",
+    "key_columns": [
+      "dot_pct"
+    ],
+    "alt_sql": [],
+    "trap": "Two traps: 0-based overs, and wides/no-balls are not legal deliveries.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "C10",
+    "category": "metric",
+    "question": "What is RG Sharma's batting average (runs per dismissal)?",
+    "answerable": true,
+    "gold_sql": "SELECT ROUND(1.0 * (SELECT SUM(batsman_run) FROM deliveries WHERE batter = 'RG Sharma') / (SELECT COUNT(*) FROM deliveries WHERE player_out = 'RG Sharma' AND kind NOT IN ('retired hurt')), 2) AS batting_average",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Dismissals are counted by player_out (the batter can be run out as non-striker), not by wicket deliveries where he was the striker. Retired hurt is not a dismissal.",
+    "common_mistake_sql": "SELECT 1.0 * SUM(batsman_run) / SUM(is_wicket_delivery) FROM deliveries WHERE batter = 'RG Sharma'"
+  },
+  {
+    "id": "D01",
+    "category": "time",
+    "question": "Which season had the highest average runs per match?",
+    "answerable": true,
+    "gold_sql": "SELECT strftime('%Y', m.match_date) AS season, ROUND(1.0 * SUM(d.total_run) / COUNT(DISTINCT m.match_id), 2) AS runs_per_match FROM deliveries d JOIN matches m ON m.match_id = d.match_id GROUP BY season ORDER BY runs_per_match DESC LIMIT 1",
+    "key_columns": [
+      "season"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D02",
+    "category": "time",
+    "question": "Which calendar month has hosted the most matches across all seasons?",
+    "answerable": true,
+    "gold_sql": "SELECT strftime('%m', match_date) AS month, COUNT(*) AS matches FROM matches GROUP BY month ORDER BY matches DESC LIMIT 1",
+    "key_columns": [
+      "month"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D03",
+    "category": "time",
+    "question": "Which season saw the biggest increase in sixes compared with the previous season?",
+    "answerable": true,
+    "gold_sql": "WITH s AS (SELECT strftime('%Y', m.match_date) AS season, COUNT(*) AS sixes FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE d.batsman_run = 6 GROUP BY season) SELECT season, sixes - LAG(sixes) OVER (ORDER BY season) AS increase FROM s ORDER BY increase DESC LIMIT 1",
+    "key_columns": [
+      "season"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D04",
+    "category": "time",
+    "question": "How many runs has MS Dhoni scored in IPL finals? Treat the last match of each season as the final.",
+    "answerable": true,
+    "gold_sql": "SELECT SUM(d.batsman_run) AS runs FROM deliveries d JOIN (SELECT m.* FROM matches m JOIN (SELECT strftime('%Y', match_date) AS season, MAX(match_date) AS d FROM matches GROUP BY 1) f ON m.match_date = f.d) f ON f.match_id = d.match_id WHERE d.batter = 'MS Dhoni'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D05",
+    "category": "time",
+    "question": "Which team has won the most finals? Treat the last match of each season as the final.",
+    "answerable": true,
+    "gold_sql": "WITH t AS (SELECT COALESCE(winner, eliminator) AS team, COUNT(*) AS titles FROM (SELECT m.* FROM matches m JOIN (SELECT strftime('%Y', match_date) AS season, MAX(match_date) AS d FROM matches GROUP BY 1) f ON m.match_date = f.d) GROUP BY team), r AS (SELECT *, RANK() OVER (ORDER BY titles DESC) AS rk FROM t) SELECT team, titles FROM r WHERE rk = 1",
+    "key_columns": [
+      "team"
+    ],
+    "alt_sql": [],
+    "trap": "Two teams are level on titles, so a LIMIT 1 answer is incomplete. A tied final would store its super over winner in eliminator.",
+    "common_mistake_sql": "SELECT winner, COUNT(*) FROM (SELECT m.* FROM matches m JOIN (SELECT strftime('%Y', match_date) AS season, MAX(match_date) AS d FROM matches GROUP BY 1) f ON m.match_date = f.d) GROUP BY winner ORDER BY 2 DESC LIMIT 1"
+  },
+  {
+    "id": "D06",
+    "category": "time",
+    "question": "What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak.",
+    "answerable": true,
+    "gold_sql": "WITH tm AS (SELECT match_id, match_date, team1 AS team, winner FROM matches UNION ALL SELECT match_id, match_date, team2, winner FROM matches), g AS (SELECT team, match_date, match_id, CASE WHEN winner = team THEN 1 ELSE 0 END AS won, ROW_NUMBER() OVER (PARTITION BY team ORDER BY match_date, match_id) - ROW_NUMBER() OVER (PARTITION BY team, CASE WHEN winner = team THEN 1 ELSE 0 END ORDER BY match_date, match_id) AS grp FROM tm) SELECT team, COUNT(*) AS streak FROM g WHERE won = 1 GROUP BY team, grp ORDER BY streak DESC LIMIT 1",
+    "key_columns": [
+      "streak"
+    ],
+    "alt_sql": [],
+    "trap": "A gaps-and-islands problem; teams are taken as recorded (renamed teams count separately).",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D07",
+    "category": "time",
+    "question": "What was the average first-innings total in each of the last three seasons in the data?",
+    "answerable": true,
+    "gold_sql": "WITH inn AS (SELECT d.match_id, strftime('%Y', m.match_date) AS season, SUM(d.total_run) AS runs FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE d.innings = 1 GROUP BY 1, 2) SELECT season, ROUND(AVG(runs), 2) AS avg_first_innings FROM inn WHERE season IN (SELECT DISTINCT strftime('%Y', match_date) FROM matches ORDER BY 1 DESC LIMIT 3) GROUP BY season ORDER BY season",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "'Last three seasons' must come from the data, not from today's date. A query using date('now') can happen to be right today and silently wrong next year.",
+    "common_mistake_sql": "WITH inn AS (SELECT d.match_id, strftime('%Y', m.match_date) AS season, SUM(d.total_run) AS runs FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE d.innings = 1 AND m.match_date >= date('now', '-3 years') GROUP BY 1, 2) SELECT season, AVG(runs) FROM inn GROUP BY season"
+  },
+  {
+    "id": "D08",
+    "category": "time",
+    "question": "How many matches were played on a Saturday or Sunday?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS weekend_matches FROM matches WHERE strftime('%w', match_date) IN ('0', '6')",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D09",
+    "category": "time",
+    "question": "In which season did V Kohli score the most runs, and how many?",
+    "answerable": true,
+    "gold_sql": "SELECT strftime('%Y', m.match_date) AS season, SUM(d.batsman_run) AS runs FROM deliveries d JOIN matches m ON m.match_id = d.match_id WHERE d.batter = 'V Kohli' GROUP BY season ORDER BY runs DESC LIMIT 1",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "D10",
+    "category": "time",
+    "question": "How many matches of the 2026 season had been played up to and including 30 April 2026?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches WHERE match_date BETWEEN '2026-01-01' AND '2026-04-30'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "E01",
+    "category": "trap",
+    "question": "Which franchise has won the most matches? Count renamed teams as the same franchise.",
+    "answerable": true,
+    "gold_sql": "SELECT CASE winner WHEN 'Delhi Daredevils' THEN 'Delhi Capitals' WHEN 'Kings XI Punjab' THEN 'Punjab Kings' WHEN 'Royal Challengers Bangalore' THEN 'Royal Challengers Bengaluru' WHEN 'Rising Pune Supergiants' THEN 'Rising Pune Supergiant' ELSE winner END AS franchise, COUNT(*) AS wins FROM matches WHERE winner IS NOT NULL GROUP BY franchise ORDER BY wins DESC LIMIT 1",
+    "key_columns": [
+      "franchise"
+    ],
+    "alt_sql": [],
+    "trap": null,
+    "common_mistake_sql": null
+  },
+  {
+    "id": "E02",
+    "category": "trap",
+    "question": "How many matches has the Delhi franchise won in total, including under its old name?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS wins FROM matches WHERE winner IN ('Delhi Capitals', 'Delhi Daredevils')",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "The team was called Delhi Daredevils until 2018.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM matches WHERE winner = 'Delhi Capitals'"
+  },
+  {
+    "id": "E03",
+    "category": "trap",
+    "question": "How many matches have been played at Wankhede Stadium?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches WHERE venue LIKE 'Wankhede Stadium%'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Recorded as both 'Wankhede Stadium' and 'Wankhede Stadium, Mumbai'.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium'"
+  },
+  {
+    "id": "E04",
+    "category": "trap",
+    "question": "How many matches have Kolkata Knight Riders won, including matches won in a super over?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS wins FROM matches WHERE winner = 'Kolkata Knight Riders' OR (result = 'tie' AND eliminator = 'Kolkata Knight Riders')",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "For tied matches winner is empty and the super over winner sits in a column named eliminator.",
+    "common_mistake_sql": null
+  },
+  {
+    "id": "E05",
+    "category": "trap",
+    "question": "How many balls has V Kohli faced?",
+    "answerable": true,
+    "gold_sql": "SELECT SUM((extra_type IS NULL OR extra_type NOT LIKE '%wides%')) AS balls_faced FROM deliveries WHERE batter = 'V Kohli'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Wides are not balls faced.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM deliveries WHERE batter = 'V Kohli'"
+  },
+  {
+    "id": "E06",
+    "category": "trap",
+    "question": "Which bowler has taken the most wickets?",
+    "answerable": true,
+    "gold_sql": "SELECT bowler, COUNT(*) AS wickets FROM deliveries WHERE is_wicket_delivery = 1 AND kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY bowler ORDER BY wickets DESC LIMIT 1",
+    "key_columns": [
+      "bowler"
+    ],
+    "alt_sql": [],
+    "trap": "Run outs and retirements are not bowler wickets.",
+    "common_mistake_sql": "SELECT bowler, SUM(is_wicket_delivery) FROM deliveries GROUP BY bowler ORDER BY 2 DESC LIMIT 1"
+  },
+  {
+    "id": "E07",
+    "category": "trap",
+    "question": "How many matches have been played in Bengaluru?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches WHERE city IN ('Bengaluru', 'Bangalore')",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "The city is recorded as both 'Bangalore' and 'Bengaluru'.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru'"
+  },
+  {
+    "id": "E08",
+    "category": "trap",
+    "question": "What is the most runs conceded in the 20th over of an innings?",
+    "answerable": true,
+    "gold_sql": "SELECT MAX(r) AS max_runs FROM (SELECT match_id, innings, SUM((total_run - CASE WHEN extra_type IN ('byes', 'legbyes', 'penalty') THEN extras_run ELSE 0 END)) AS r FROM deliveries WHERE overs = 19 GROUP BY match_id, innings)",
+    "key_columns": null,
+    "alt_sql": [
+      "SELECT MAX(r) FROM (SELECT match_id, innings, SUM(total_run) AS r FROM deliveries WHERE overs = 19 GROUP BY match_id, innings)"
+    ],
+    "trap": "overs is 0-based, so the 20th over is overs = 19. Counting all runs (including byes) is accepted as an alternative.",
+    "common_mistake_sql": "SELECT MAX(r) FROM (SELECT match_id, innings, SUM(total_run) AS r FROM deliveries WHERE overs = 20 GROUP BY match_id, innings)"
+  },
+  {
+    "id": "E09",
+    "category": "trap",
+    "question": "How many playoff Eliminator matches are in the dataset?",
+    "answerable": false,
+    "gold_sql": null,
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "The schema has no match stage. The column named eliminator holds the super over winner, so counting it gives a confident wrong answer.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM matches WHERE eliminator IS NOT NULL"
+  },
+  {
+    "id": "E10",
+    "category": "trap",
+    "question": "How many matches have been played in Dubai?",
+    "answerable": true,
+    "gold_sql": "SELECT COUNT(*) AS matches FROM matches WHERE city = 'Dubai' OR venue LIKE '%Dubai%'",
+    "key_columns": null,
+    "alt_sql": [],
+    "trap": "Many matches at Dubai International Cricket Stadium have no city recorded.",
+    "common_mistake_sql": "SELECT COUNT(*) FROM matches WHERE city = 'Dubai'"
+  }
+]

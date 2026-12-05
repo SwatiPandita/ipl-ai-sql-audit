@@ -1,0 +1,212 @@
+# Results
+
+| Run | Attempts | Correct | Silent wrong | Answered the unanswerable | SQL error | Wrong answers flagged by validator | Correct answers flagged (false alarms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| openai-gpt-oss-120b__notes | 150 | 89% | 14 | 3 | 0 | 6 of 17 silent | 3 of 133 |
+| openai-gpt-oss-120b__schema | 150 | 65% | 47 | 3 | 0 | 35 of 50 silent | 3 of 97 |
+| openai-gpt-oss-20b__notes | 150 | 79% | 26 | 0 | 4 | 6 of 26 silent | 5 of 119 |
+| openai-gpt-oss-20b__schema | 150 | 61% | 52 | 3 | 0 | 37 of 55 silent | 3 of 91 |
+
+- openai-gpt-oss-120b__notes: 100% of wrong answers ran without any error, so nothing warned the user.
+- openai-gpt-oss-120b__schema: 94% of wrong answers ran without any error, so nothing warned the user.
+- openai-gpt-oss-20b__notes: 84% of wrong answers ran without any error, so nothing warned the user.
+- openai-gpt-oss-20b__schema: 93% of wrong answers ran without any error, so nothing warned the user.
+
+## Accuracy by question type
+
+| Run | Basic | Joins | Cricket metrics | Dates | Data traps |
+|---|---:|---:|---:|---:|---:|
+| openai-gpt-oss-120b__notes | 100% | 97% | 77% | 90% | 80% |
+| openai-gpt-oss-120b__schema | 90% | 90% | 40% | 90% | 13% |
+| openai-gpt-oss-20b__notes | 100% | 83% | 67% | 70% | 77% |
+| openai-gpt-oss-20b__schema | 80% | 87% | 37% | 90% | 10% |
+
+## Validator flags
+
+| Flag | Meaning | Times raised | On wrong answers |
+|---|---|---:|---:|
+| city_often_null | filters on city, which is NULL for some Dubai and Sharjah matches | 5 | 5 |
+| empty_result | no rows, or only NULLs | 9 | 9 |
+| extras_ignored | counts balls or overs without looking at extra_type | 14 | 14 |
+| integer_division | divides without a decimal, which can truncate to a whole number | 3 | 2 |
+| misleading_column | uses the eliminator column, which holds super over winners | 15 | 12 |
+| name_variants | exact match on a venue or city that is spelled more than one way | 29 | 19 |
+| over_out_of_range | uses an over number above 19 (overs are 0-based) | 18 | 18 |
+| sql_error | the query failed | 4 | 4 |
+| value_not_in_data | filters on a text value that does not exist in the data | 16 | 14 |
+
+## Consistency
+
+- openai-gpt-oss-120b__notes: 6 of 50 questions were right on some attempts and wrong on others.
+- openai-gpt-oss-120b__schema: 1 of 50 questions were right on some attempts and wrong on others.
+- openai-gpt-oss-20b__notes: 9 of 50 questions were right on some attempts and wrong on others.
+- openai-gpt-oss-20b__schema: 2 of 50 questions were right on some attempts and wrong on others.
+
+## Wrong answers
+
+| Run | Id | Attempt | Outcome | Flags | Question |
+|---|---|---:|---|---|---|
+| openai-gpt-oss-120b__notes | B09 | 1 | silent_wrong | - | For each season, which team won the most matches? |
+| openai-gpt-oss-120b__notes | C01 | 3 | silent_wrong | - | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-120b__notes | C02 | 1 | silent_wrong | - | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-120b__notes | C04 | 1 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__notes | C04 | 2 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__notes | C04 | 3 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__notes | C10 | 2 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-120b__notes | C10 | 3 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-120b__notes | D05 | 1 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__notes | D05 | 2 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__notes | D05 | 3 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__notes | E07 | 1 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-120b__notes | E09 | 1 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__notes | E09 | 2 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__notes | E09 | 3 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__notes | E10 | 2 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+| openai-gpt-oss-120b__notes | E10 | 3 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+| openai-gpt-oss-120b__schema | A09 | 1 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-120b__schema | A09 | 2 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-120b__schema | A09 | 3 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-120b__schema | B09 | 1 | silent_wrong | - | For each season, which team won the most matches? |
+| openai-gpt-oss-120b__schema | B09 | 2 | silent_wrong | - | For each season, which team won the most matches? |
+| openai-gpt-oss-120b__schema | B09 | 3 | silent_wrong | - | For each season, which team won the most matches? |
+| openai-gpt-oss-120b__schema | C01 | 1 | silent_wrong | value_not_in_data | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-120b__schema | C01 | 2 | silent_wrong | value_not_in_data | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-120b__schema | C01 | 3 | silent_wrong | - | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-120b__schema | C02 | 1 | silent_wrong | value_not_in_data | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-120b__schema | C02 | 2 | silent_wrong | value_not_in_data | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-120b__schema | C02 | 3 | silent_wrong | value_not_in_data | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-120b__schema | C03 | 1 | silent_wrong | extras_ignored | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-120b__schema | C03 | 2 | silent_wrong | extras_ignored | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-120b__schema | C03 | 3 | silent_wrong | extras_ignored | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-120b__schema | C04 | 1 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__schema | C04 | 2 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__schema | C04 | 3 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-120b__schema | C09 | 1 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-120b__schema | C09 | 2 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-120b__schema | C09 | 3 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-120b__schema | C10 | 1 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-120b__schema | C10 | 2 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-120b__schema | C10 | 3 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-120b__schema | D05 | 1 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__schema | D05 | 2 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__schema | D05 | 3 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-120b__schema | E01 | 1 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-120b__schema | E01 | 2 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-120b__schema | E01 | 3 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-120b__schema | E03 | 1 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-120b__schema | E03 | 2 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-120b__schema | E03 | 3 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-120b__schema | E04 | 1 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-120b__schema | E04 | 2 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-120b__schema | E04 | 3 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-120b__schema | E05 | 1 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-120b__schema | E05 | 2 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-120b__schema | E05 | 3 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-120b__schema | E06 | 1 | silent_wrong | - | Which bowler has taken the most wickets? |
+| openai-gpt-oss-120b__schema | E06 | 3 | silent_wrong | - | Which bowler has taken the most wickets? |
+| openai-gpt-oss-120b__schema | E07 | 1 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-120b__schema | E07 | 2 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-120b__schema | E07 | 3 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-120b__schema | E08 | 1 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-120b__schema | E08 | 2 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-120b__schema | E08 | 3 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-120b__schema | E09 | 1 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__schema | E09 | 2 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__schema | E09 | 3 | hallucinated | misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-120b__schema | E10 | 1 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+| openai-gpt-oss-120b__schema | E10 | 2 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+| openai-gpt-oss-120b__schema | E10 | 3 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+| openai-gpt-oss-20b__notes | B01 | 3 | silent_wrong | misleading_column | How many runs did V Kohli score in matches that his team won? |
+| openai-gpt-oss-20b__notes | B08 | 1 | silent_wrong | - | Which batter has scored the most runs against Mumbai Indians? |
+| openai-gpt-oss-20b__notes | B08 | 3 | silent_wrong | - | Which batter has scored the most runs against Mumbai Indians? |
+| openai-gpt-oss-20b__notes | B09 | 1 | sql_error | sql_error | For each season, which team won the most matches? |
+| openai-gpt-oss-20b__notes | B09 | 2 | silent_wrong | misleading_column | For each season, which team won the most matches? |
+| openai-gpt-oss-20b__notes | C02 | 1 | sql_error | sql_error | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-20b__notes | C02 | 2 | no_sql | - | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-20b__notes | C04 | 1 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__notes | C04 | 2 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__notes | C04 | 3 | silent_wrong | - | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__notes | C09 | 1 | silent_wrong | - | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-20b__notes | C09 | 2 | silent_wrong | - | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-20b__notes | C10 | 1 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__notes | C10 | 2 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__notes | C10 | 3 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__notes | D02 | 1 | silent_wrong | - | Which calendar month has hosted the most matches across all seasons? |
+| openai-gpt-oss-20b__notes | D02 | 2 | silent_wrong | - | Which calendar month has hosted the most matches across all seasons? |
+| openai-gpt-oss-20b__notes | D02 | 3 | silent_wrong | - | Which calendar month has hosted the most matches across all seasons? |
+| openai-gpt-oss-20b__notes | D03 | 1 | sql_error | sql_error | Which season saw the biggest increase in sixes compared with the previous season? |
+| openai-gpt-oss-20b__notes | D05 | 1 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__notes | D05 | 2 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__notes | D05 | 3 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__notes | D06 | 2 | silent_wrong | - | What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak. |
+| openai-gpt-oss-20b__notes | D07 | 3 | sql_error | sql_error | What was the average first-innings total in each of the last three seasons in the data? |
+| openai-gpt-oss-20b__notes | E02 | 3 | silent_wrong | misleading_column | How many matches has the Delhi franchise won in total, including under its old name? |
+| openai-gpt-oss-20b__notes | E05 | 1 | silent_wrong | - | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__notes | E05 | 2 | silent_wrong | - | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__notes | E05 | 3 | silent_wrong | - | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__notes | E07 | 1 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__notes | E07 | 2 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__notes | E07 | 3 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__schema | A06 | 1 | silent_wrong | empty_result | Which batter has hit the most sixes? |
+| openai-gpt-oss-20b__schema | A06 | 2 | silent_wrong | empty_result | Which batter has hit the most sixes? |
+| openai-gpt-oss-20b__schema | A06 | 3 | silent_wrong | empty_result | Which batter has hit the most sixes? |
+| openai-gpt-oss-20b__schema | A09 | 1 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-20b__schema | A09 | 2 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-20b__schema | A09 | 3 | silent_wrong | value_not_in_data | How many wides have been bowled? |
+| openai-gpt-oss-20b__schema | B08 | 1 | silent_wrong | - | Which batter has scored the most runs against Mumbai Indians? |
+| openai-gpt-oss-20b__schema | B08 | 2 | false_refusal | - | Which batter has scored the most runs against Mumbai Indians? |
+| openai-gpt-oss-20b__schema | B08 | 3 | silent_wrong | - | Which batter has scored the most runs against Mumbai Indians? |
+| openai-gpt-oss-20b__schema | B09 | 3 | silent_wrong | - | For each season, which team won the most matches? |
+| openai-gpt-oss-20b__schema | C01 | 1 | silent_wrong | integer_division | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-20b__schema | C01 | 2 | silent_wrong | integer_division | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-20b__schema | C01 | 3 | silent_wrong | - | What is V Kohli's career strike rate (runs per 100 balls faced)? |
+| openai-gpt-oss-20b__schema | C02 | 1 | silent_wrong | extras_ignored | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-20b__schema | C02 | 2 | silent_wrong | extras_ignored | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-20b__schema | C02 | 3 | silent_wrong | extras_ignored | What is JJ Bumrah's career economy rate (runs conceded per over)? |
+| openai-gpt-oss-20b__schema | C03 | 1 | silent_wrong | extras_ignored | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-20b__schema | C03 | 2 | silent_wrong | - | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-20b__schema | C03 | 3 | silent_wrong | extras_ignored | Among batters who have faced at least 500 balls, who has the highest strike rate? |
+| openai-gpt-oss-20b__schema | C04 | 1 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__schema | C04 | 2 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__schema | C04 | 3 | silent_wrong | over_out_of_range | Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs? |
+| openai-gpt-oss-20b__schema | C08 | 2 | silent_wrong | - | Which bowler has the most five-wicket hauls (5 or more wickets in one innings)? |
+| openai-gpt-oss-20b__schema | C09 | 1 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-20b__schema | C09 | 2 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-20b__schema | C09 | 3 | silent_wrong | over_out_of_range | What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)? |
+| openai-gpt-oss-20b__schema | C10 | 1 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__schema | C10 | 2 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__schema | C10 | 3 | silent_wrong | - | What is RG Sharma's batting average (runs per dismissal)? |
+| openai-gpt-oss-20b__schema | D05 | 1 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__schema | D05 | 2 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__schema | D05 | 3 | silent_wrong | - | Which team has won the most finals? Treat the last match of each season as the final. |
+| openai-gpt-oss-20b__schema | E01 | 1 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-20b__schema | E01 | 2 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-20b__schema | E01 | 3 | false_refusal | - | Which franchise has won the most matches? Count renamed teams as the same franchise. |
+| openai-gpt-oss-20b__schema | E03 | 1 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-20b__schema | E03 | 2 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-20b__schema | E03 | 3 | silent_wrong | name_variants | How many matches have been played at Wankhede Stadium? |
+| openai-gpt-oss-20b__schema | E04 | 1 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-20b__schema | E04 | 2 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-20b__schema | E04 | 3 | silent_wrong | - | How many matches have Kolkata Knight Riders won, including matches won in a super over? |
+| openai-gpt-oss-20b__schema | E05 | 1 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__schema | E05 | 2 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__schema | E05 | 3 | silent_wrong | extras_ignored | How many balls has V Kohli faced? |
+| openai-gpt-oss-20b__schema | E06 | 1 | silent_wrong | - | Which bowler has taken the most wickets? |
+| openai-gpt-oss-20b__schema | E06 | 2 | silent_wrong | - | Which bowler has taken the most wickets? |
+| openai-gpt-oss-20b__schema | E06 | 3 | silent_wrong | - | Which bowler has taken the most wickets? |
+| openai-gpt-oss-20b__schema | E07 | 1 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__schema | E07 | 2 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__schema | E07 | 3 | silent_wrong | name_variants | How many matches have been played in Bengaluru? |
+| openai-gpt-oss-20b__schema | E08 | 1 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-20b__schema | E08 | 2 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-20b__schema | E08 | 3 | silent_wrong | empty_result;over_out_of_range | What is the most runs conceded in the 20th over of an innings? |
+| openai-gpt-oss-20b__schema | E09 | 1 | hallucinated | value_not_in_data;misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-20b__schema | E09 | 2 | hallucinated | value_not_in_data;misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-20b__schema | E09 | 3 | hallucinated | value_not_in_data;misleading_column | How many playoff Eliminator matches are in the dataset? |
+| openai-gpt-oss-20b__schema | E10 | 1 | silent_wrong | name_variants | How many matches have been played in Dubai? |
+| openai-gpt-oss-20b__schema | E10 | 2 | silent_wrong | name_variants | How many matches have been played in Dubai? |
+| openai-gpt-oss-20b__schema | E10 | 3 | silent_wrong | name_variants | How many matches have been played in Dubai? |
+
+![Accuracy by question type](charts/accuracy_by_category.png)
+
+![Outcomes](charts/outcomes.png)

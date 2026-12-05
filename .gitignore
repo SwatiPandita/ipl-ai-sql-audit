@@ -1,0 +1,4 @@
+data/raw/
+data/ipl.db
+__pycache__/
+.env
