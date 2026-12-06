@@ -180,11 +180,9 @@ def chart_headline(df, path):
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     style(ax)
-    gain_size = 100 * (acc["schema"].iloc[-1] - acc["schema"].iloc[0]) if len(acc) > 1 else None
-    title = "A one-page data dictionary beat a bigger model"
+    gains = 100 * (acc["notes"] - acc["schema"])
     sub = "Share of answers correct, 50 IPL questions x 3 attempts per setup"
-    if gain_size is not None:
-        sub += f". Bigger model: +{gain_size:.0f} pts. Data dictionary: +{100 * (acc['notes'] - acc['schema']).min():.0f} to +{100 * (acc['notes'] - acc['schema']).max():.0f} pts."
+    sub += f". Data dictionary: +{gains.min():.0f} to +{gains.max():.0f} pts for every model."
     fig.text(0.012, 0.97, title, ha="left", va="top", fontsize=14, fontweight="bold", color=TEXT)
     fig.text(0.012, 0.90, sub, ha="left", va="top", fontsize=9, color=MUTED)
     ax.scatter([], [], s=80, color=base, label="Table definitions only")
