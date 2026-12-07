@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Can you trust AI with your data? 600 AI answers to 50 IPL data questions, checked against verified SQL.">
+<meta name="description" content="Can you trust AI with your data? 900 AI answers to 50 IPL data questions, checked against verified SQL.">
 <title>IPL AI SQL Audit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,7 +59,8 @@ section { display: flex; flex-direction: column; gap: 18px; }
 .cell .label { font-size: 13px; color: var(--muted); }
 .cell .num { font: 700 44px/1 var(--display); font-variant-numeric: tabular-nums; }
 .cell .sub { font-size: 13px; color: var(--muted); }
-@media (max-width: 720px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.board.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 720px) { .board, .board.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* chart */
 .chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative; }
@@ -92,7 +93,7 @@ svg text { font-family: var(--body); }
 .chip { font: 500 13px/1 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); margin-left: auto; cursor: pointer; }
-.grid-head, .qrow-main { display: grid; grid-template-columns: 56px minmax(0, 1fr) repeat(4, 54px); gap: 6px; align-items: center; }
+.grid-head, .qrow-main { display: grid; grid-template-columns: 56px minmax(0, 1fr) repeat(6, 50px); gap: 6px; align-items: center; }
 .grid-head { font-size: 11px; color: var(--muted); letter-spacing: .03em; text-align: center; padding: 0 8px; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 2; padding-block: 8px; border-bottom: 1px solid var(--line); }
 .grid-head span:nth-child(2) { text-align: left; }
 .qlist { display: flex; flex-direction: column; }
@@ -105,9 +106,10 @@ svg text { font-family: var(--body); }
 .h0 { background: var(--h0); color: var(--muted); } .h1 { background: var(--h1); color: var(--ink); }
 .h2 { background: var(--h2); color: var(--h-ink-dark); } .h3 { background: var(--h3); color: var(--h-ink-dark); }
 @media (max-width: 560px) {
-  .grid-head, .qrow-main { grid-template-columns: 44px minmax(0, 1fr) repeat(4, 34px); gap: 4px; }
+  .grid-head, .qrow-main { grid-template-columns: 38px minmax(0, 1fr) repeat(6, 30px); gap: 3px; }
   .heat { height: 28px; font-size: 11px; }
-  .grid-head { font-size: 9px; }
+  .grid-head { font-size: 8px; letter-spacing: 0; }
+  .grid-head span { overflow: hidden; }
 }
 .detail { padding: 6px 8px 22px; display: flex; flex-direction: column; gap: 14px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -139,29 +141,31 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
 
 <div class="wrap">
   <header class="hero">
-    <span class="eyebrow">Text-to-SQL audit · 19 IPL seasons · 600 AI answers</span>
+    <span class="eyebrow">Text-to-SQL audit · 19 IPL seasons · 900 AI answers</span>
     <h1>A one-page data dictionary beat a model <em>almost 6× bigger</em>.</h1>
-    <p class="lede">I asked two AI models 50 questions about IPL cricket data and checked every answer against SQL I had verified by hand. Without documentation, about one answer in three was wrong, and more than 9 in 10 of those wrong answers came back with no error at all.</p>
-    <div class="byline"><span>By Swati Pandita</span><span>Models: gpt-oss-20b and gpt-oss-120b (via Groq)</span><span>Run December 2026</span><span><a href="https://github.com/SwatiPandita/ipl-ai-sql-audit">Code and data on GitHub</a></span></div>
+    <p class="lede">I asked three AI models 50 questions about IPL cricket data and checked every answer against SQL I had verified by hand. Without documentation, between a third and a half of the answers were wrong, and more than 9 in 10 of those wrong answers came back with no error at all.</p>
+    <div class="byline"><span>By Swati Pandita</span><span>Models: gpt-oss-20b, gpt-oss-120b and qwen3.8-27b (via Groq)</span><span>Run December 2026</span><span><a href="https://github.com/SwatiPandita/ipl-ai-sql-audit">Code and data on GitHub</a></span></div>
   </header>
 
   <section aria-labelledby="board-h">
     <h2 id="board-h" class="eyebrow" style="font: 600 12px/1 var(--body); letter-spacing: .12em;">The scoreboard</h2>
-    <div class="board">
-      <div class="cell"><span class="label">Small model, schema only</span><span class="num">61%</span><span class="sub">91 of 150 answers right</span></div>
-      <div class="cell"><span class="label">Small model, with notes</span><span class="num">79%</span><span class="sub">119 of 150 answers right</span></div>
-      <div class="cell"><span class="label">Large model, schema only</span><span class="num">65%</span><span class="sub">97 of 150 answers right</span></div>
-      <div class="cell"><span class="label">Large model, with notes</span><span class="num">89%</span><span class="sub">133 of 150 answers right</span></div>
+    <div class="board six">
+      <div class="cell"><span class="label">gpt-oss-20b, schema only</span><span class="num">61%</span><span class="sub">91 of 150 answers right</span></div>
+      <div class="cell"><span class="label">gpt-oss-120b, schema only</span><span class="num">65%</span><span class="sub">97 of 150 answers right</span></div>
+      <div class="cell"><span class="label">qwen3.8-27b, schema only</span><span class="num">46%</span><span class="sub">69 of 150 answers right</span></div>
+      <div class="cell"><span class="label">gpt-oss-20b, with notes</span><span class="num">79%</span><span class="sub">119 of 150 answers right</span></div>
+      <div class="cell"><span class="label">gpt-oss-120b, with notes</span><span class="num">89%</span><span class="sub">133 of 150 answers right</span></div>
+      <div class="cell"><span class="label">qwen3.8-27b, with notes</span><span class="num">70%</span><span class="sub">105 of 150 answers right</span></div>
     </div>
   </section>
 
   <section aria-labelledby="chart-h">
     <h2 id="chart-h">Documentation moved accuracy more than model size</h2>
-    <p class="muted">Each model answered every question 3 times, first with only the table definitions, then with a one-page data dictionary added to the prompt. Going from the small model to the large one added 4 points. Adding the notes added 19 to 24.</p>
-    <p class="muted">How sure: with 50 questions, one question is 2 points. In a bootstrap over questions, the notes effect stays above zero for both models (95% intervals +5 to +32 and +14 to +35 points); the bigger-model effect without notes does not (−2 to +11).</p>
+    <p class="muted">Each model answered every question 3 times, first with only the table definitions, then with a one-page data dictionary added to the prompt. Going from gpt-oss-20b to the 6× larger gpt-oss-120b added 4 points. Adding the notes added 19 to 24 points for each of the three models.</p>
+    <p class="muted">How sure: with 50 questions, one question is 2 points. In a bootstrap over questions, the notes effect stays above zero for all three models (95% intervals +5 to +32 for gpt-oss-20b, +14 to +35 for gpt-oss-120b and +12 to +37 for qwen3.8-27b); the effect of the bigger gpt-oss model without notes does not (−2 to +11).</p>
     <div class="chart-card" id="dumbbell-card">
       <div class="legend"><span><i class="sw" style="background: var(--base)"></i>Schema only</span><span><i class="sw" style="background: var(--accent)"></i>Schema plus data dictionary</span></div>
-      <svg id="dumbbell" role="img" aria-labelledby="db-title" width="100%" viewBox="0 0 640 190"><title id="db-title">Accuracy: gpt-oss-20b 61% schema only, 79% with notes; gpt-oss-120b 65% schema only, 89% with notes.</title></svg>
+      <svg id="dumbbell" role="img" aria-labelledby="db-title" width="100%" viewBox="0 0 640 250"><title id="db-title">Accuracy: gpt-oss-20b 61% schema only, 79% with notes; gpt-oss-120b 65% schema only, 89% with notes; qwen3.8-27b 46% schema only, 70% with notes.</title></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
     <div class="chart-card">
@@ -183,7 +187,7 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
         <button class="chip" data-open="E06">See the SQL</button>
       </article>
       <article class="fail">
-        <span class="eyebrow">E08 · both models · schema only</span>
+        <span class="eyebrow">E08 · both gpt-oss models · schema only</span>
         <h3>"The 20th over" returns nothing</h3>
         <dl class="vs"><dt>AI</dt><dd class="wrong">NULL</dd><dt>Correct</dt><dd class="right">37 runs</dd></dl>
         <p>Overs are stored from 0, so the 20th over is <code>overs = 19</code>. Every attempt filtered on 20. The validator caught this one.</p>
@@ -203,12 +207,12 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
     <h2 id="val-h">Catching wrong answers without knowing the right one</h2>
     <p class="muted">A rule-based validator reads only the question, the SQL and the result, the way a guardrail inside a real tool would. It checks for things like text values that do not exist in the data, over numbers above 19, ball counts that ignore wides, and empty results.</p>
     <div class="board">
-      <div class="cell"><span class="label">Silent errors caught, schema-only runs</span><span class="num">69%</span><span class="sub">72 of 105</span></div>
-      <div class="cell"><span class="label">False alarms on correct answers</span><span class="num">3%</span><span class="sub">6 of 188, schema-only runs</span></div>
-      <div class="cell"><span class="label">Silent errors caught, runs with notes</span><span class="num">28%</span><span class="sub">12 of 43</span></div>
-      <div class="cell"><span class="label">Wrong answers with no error</span><span class="num">93%</span><span class="sub">148 of 160, all runs</span></div>
+      <div class="cell"><span class="label">Silent errors caught, schema-only runs</span><span class="num">69%</span><span class="sub">72 of 105, gpt-oss</span></div>
+      <div class="cell"><span class="label">False alarms on correct answers</span><span class="num">3%</span><span class="sub">6 of 188, gpt-oss schema-only runs</span></div>
+      <div class="cell"><span class="label">Silent errors caught, runs with notes</span><span class="num">28%</span><span class="sub">12 of 43, gpt-oss</span></div>
+      <div class="cell"><span class="label">Wrong answers with no error</span><span class="num">93%</span><span class="sub">148 of 160, all gpt-oss runs</span></div>
     </div>
-    <p class="note">The catch rate falls once notes are added because the errors that remain are logic mistakes, not the known data traps the rules look for.</p>
+    <p class="note">The catch rate falls once notes are added because the errors that remain are logic mistakes, not the known data traps the rules look for. The third model, qwen3.8-27b, followed the same pattern: 33 of 76 silent errors caught in schema-only runs (43%) with 5 false alarms on 69 correct answers, and 9 of 39 (23%) with notes and no false alarms on 105. These rules were written after looking at the gpt-oss mistakes, so treat the rates as an upper bound.</p>
   </section>
 
   <section aria-labelledby="ex-h" id="explorer">
@@ -216,14 +220,14 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
     <p class="muted">Each cell shows how many of 3 attempts were wrong. Select a question to compare the verified SQL with what the model wrote.</p>
     <div class="controls" id="filters" role="group" aria-label="Question type"></div>
     <div>
-      <div class="grid-head" aria-hidden="true"><span>Id</span><span>Question</span><span>20b<br>schema</span><span>20b<br>notes</span><span>120b<br>schema</span><span>120b<br>notes</span></div>
+      <div class="grid-head" aria-hidden="true"><span>Id</span><span>Question</span><span>20b<br>schema</span><span>20b<br>notes</span><span>120b<br>schema</span><span>120b<br>notes</span><span>qwen<br>schema</span><span>qwen<br>notes</span></div>
       <div class="qlist" id="qlist"><p class="note" style="padding: 16px 8px;">Loading 50 questions…</p></div>
     </div>
   </section>
 
   <footer>
     <span>Data: <a href="https://github.com/ritesh-ojha/IPL-DATASET">IPL-DATASET</a> (MIT licence), 1,243 matches and 295,732 deliveries, 2008 to 2026. Loaded as published, quirks included.</span>
-    <span>Scoring ignores column names and row order and allows rounding to one decimal. A single team returned where two are level counts as wrong. Two models from one family, run once at temperature 0.</span>
+    <span>Scoring ignores column names and row order and allows rounding to one decimal. A single team returned where two are level counts as wrong. Three models from two families, 3 attempts each at temperature 0.</span>
     <span><a href="https://github.com/SwatiPandita/ipl-ai-sql-audit">Code, questions and raw results on GitHub</a></span>
   </footer>
 </div>
@@ -231,10 +235,12 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
 <script>
 (() => {
   const RUNS = [
-    { tag: "openai-gpt-oss-20b__schema", short: "20b schema", label: "Small model, schema only" },
-    { tag: "openai-gpt-oss-20b__notes", short: "20b notes", label: "Small model, with notes" },
-    { tag: "openai-gpt-oss-120b__schema", short: "120b schema", label: "Large model, schema only" },
-    { tag: "openai-gpt-oss-120b__notes", short: "120b notes", label: "Large model, with notes" },
+    { tag: "openai-gpt-oss-20b__schema", short: "20b schema", label: "gpt-oss-20b, schema only" },
+    { tag: "openai-gpt-oss-20b__notes", short: "20b notes", label: "gpt-oss-20b, with notes" },
+    { tag: "openai-gpt-oss-120b__schema", short: "120b schema", label: "gpt-oss-120b, schema only" },
+    { tag: "openai-gpt-oss-120b__notes", short: "120b notes", label: "gpt-oss-120b, with notes" },
+    { tag: "qwen-qwen3.8-27b__schema", short: "qwen schema", label: "qwen3.8-27b, schema only" },
+    { tag: "qwen-qwen3.8-27b__notes", short: "qwen notes", label: "qwen3.8-27b, with notes" },
   ];
   const CATS = { basic: "Basic", join: "Joins", metric: "Cricket metrics", time: "Dates", trap: "Data traps" };
   const OUTCOME = {
@@ -260,15 +266,16 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
   const ACC = [
     { model: "gpt-oss-20b", size: "small", a: 60.7, b: 79.3, ra: "91 of 150", rb: "119 of 150" },
     { model: "gpt-oss-120b", size: "large", a: 64.7, b: 88.7, ra: "97 of 150", rb: "133 of 150" },
+    { model: "qwen3.8-27b", size: "27B", a: 46, b: 70, ra: "69 of 150", rb: "105 of 150" },
   ];
   const svg = document.getElementById("dumbbell"), tip = document.getElementById("tip"), card = document.getElementById("dumbbell-card");
   function drawDumbbell() {
   const W = Math.max(280, Math.round(svg.getBoundingClientRect().width || 640));
-  const narrow = W < 520, H = narrow ? 230 : 190;
+  const n = ACC.length, narrow = W < 520;
+  const rowY = i => narrow ? 75 + i * 80 : 55 + i * 60, axisY = rowY(n - 1) + 55, H = axisY + (narrow ? 20 : 18);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.querySelectorAll(":scope > :not(title)").forEach(n => n.remove());
   const L = narrow ? 14 : 120, R = W - (narrow ? 14 : 30), x = v => L + (R - L) * v / 100;
-  const rowY = i => narrow ? 75 + i * 80 : 55 + i * 60, axisY = narrow ? 210 : 172;
   let s = "";
   [0, 25, 50, 75, 100].forEach(t => {
     s += `<line x1="${x(t)}" x2="${x(t)}" y1="20" y2="${axisY - 22}" stroke="var(--line)" stroke-width="1"/>`;
@@ -307,7 +314,7 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
 
   /* category table */
   const CAT_ACC = {
-    basic: [80, 100, 90, 100], join: [87, 83, 90, 97], metric: [37, 67, 40, 77], time: [90, 70, 90, 90], trap: [10, 77, 13, 80],
+    basic: [80, 100, 90, 100, 90, 100], join: [87, 83, 90, 97, 40, 70], metric: [37, 67, 40, 77, 10, 40], time: [90, 70, 90, 90, 73, 70], trap: [10, 77, 13, 80, 17, 70],
   };
   const ct = document.getElementById("cat-table");
   ct.innerHTML = `<thead><tr><th>Question type</th>${RUNS.map(r => `<th>${r.label}</th>`).join("")}</tr></thead><tbody>` +
