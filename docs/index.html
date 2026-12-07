@@ -394,9 +394,9 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
   }));
   window.addEventListener("hashchange", openFromHash);
 
-  fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  fetch("data.json?v=3models").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { DATA = d; render(); openFromHash(); })
-    .catch(() => { list.innerHTML = '<p class="note" style="padding:16px 8px">The question data could not be loaded. The full results are in the GitHub repository.</p>'; });
+    .catch(err => { console.error("Explorer failed:", err); list.innerHTML = '<p class="note" style="padding:16px 8px">The question data could not be loaded. The full results are in the GitHub repository.</p>'; });
 })();
 </script>
 </body>
