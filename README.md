@@ -96,8 +96,12 @@ Matching ignores column names, column order and row order. Extra columns are all
 | gpt-oss-20b, with notes | 119/150 (79%) | 26 | 0 | 4 | 6 of 26 | 5 of 119 |
 | gpt-oss-120b, schema only | 97/150 (65%) | 47 | 3 | 0 | 35 of 50 | 3 of 97 |
 | gpt-oss-120b, with notes | 133/150 (89%) | 14 | 3 | 0 | 6 of 17 | 3 of 133 |
+| qwen3.8-27b, schema only | 69/150 (46%) | 73 | 3 | 5 | 33 of 76 | 5 of 69 |
+| qwen3.8-27b, with notes | 105/150 (70%) | 36 | 3 | 6 | 9 of 39 | 0 of 105 |
 
 "Silent errors" are silent wrong answers plus answers to the unanswerable question. Remaining wrong answers are refusals of answerable questions and replies with no SQL.
+
+A third model from a different family, qwen3.8-27b (Alibaba), showed the same pattern: 46% with table definitions only and 70% with the data dictionary (+24 points, 95% interval +12 to +37). The documentation effect held across three models.
 
 **Accuracy by question type**
 
