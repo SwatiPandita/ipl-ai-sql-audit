@@ -180,6 +180,7 @@ def chart_headline(df, path):
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     style(ax)
+    title = "A one-page data dictionary beat a bigger model"
     gains = 100 * (acc["notes"] - acc["schema"])
     sub = "Share of answers correct, 50 IPL questions x 3 attempts per setup"
     sub += f". Data dictionary: +{gains.min():.0f} to +{gains.max():.0f} pts for every model."
