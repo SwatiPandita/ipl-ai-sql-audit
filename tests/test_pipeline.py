@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from common import run_sql  # noqa: E402
+from label_causes import CAUSES, label  # noqa: E402
 from run_llm import extract_sql  # noqa: E402
 from score import result_matches, same  # noqa: E402
 from validator import _literals, _skip_literal  # noqa: E402
@@ -141,3 +142,25 @@ def test_scored_results_match_readme():
             assert len(rows) == 150, tag
             found[tag] = sum(r["outcome"] in ("correct", "correct_refusal") for r in rows)
     assert found == README_CORRECT
+
+
+# ---- root-cause labels --------------------------------------------------------------
+
+def test_every_wrong_answer_has_a_known_root_cause():
+    for path in glob.glob(os.path.join(ROOT, "results", "scored", "*.csv")):
+        if os.path.basename(path).startswith("mock-"):
+            continue
+        with open(path, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["is_wrong"] == "1":
+                    assert r["root_cause"] in CAUSES, (path, r["id"], r["attempt"])
+                else:
+                    assert r["root_cause"] == "", (path, r["id"], r["attempt"])
+
+
+def test_labeller_reads_the_sql_where_one_question_has_two_mistakes():
+    base = {"outcome": "silent_wrong", "id": "C04"}
+    assert label({**base, "sql": "SELECT 1 FROM d WHERE overs BETWEEN 17 AND 20"}) == "zero_based_overs"
+    assert label({**base, "sql": "SELECT 1 FROM d WHERE overs BETWEEN 16 AND 19"}) == "extras_not_handled"
+    assert label({"outcome": "sql_error", "id": "A01", "sql": "x"}) == "sql_failed"
+    assert label({"outcome": "hallucinated", "id": "E09", "sql": "x"}) == "answered_unanswerable"
