@@ -164,3 +164,20 @@ def test_labeller_reads_the_sql_where_one_question_has_two_mistakes():
     assert label({**base, "sql": "SELECT 1 FROM d WHERE overs BETWEEN 16 AND 19"}) == "extras_not_handled"
     assert label({"outcome": "sql_error", "id": "A01", "sql": "x"}) == "sql_failed"
     assert label({"outcome": "hallucinated", "id": "E09", "sql": "x"}) == "answered_unanswerable"
+
+
+def test_page_root_cause_counts_match_the_scored_files():
+    """The live page hardcodes the root-cause bars; keep them tied to the CSVs."""
+    import re
+    from collections import Counter
+    totals = Counter()
+    for f in glob.glob(os.path.join(ROOT, "results", "scored", "*.csv")):
+        if "mock" in f:
+            continue
+        for r in csv.DictReader(open(f, encoding="utf-8", newline="")):
+            if r["root_cause"]:
+                totals["schema" if r["tag"].endswith("schema") else "notes"] += 1
+    html = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+    rows = re.findall(r'data-schema="(\d+)" data-notes="(\d+)"', html)
+    assert sum(int(s) for s, _ in rows) == totals["schema"]
+    assert sum(int(n) for _, n in rows) == totals["notes"]
