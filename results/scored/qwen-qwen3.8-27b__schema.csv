@@ -58,13 +58,13 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,A08,basic,3,correct,0,,0,"How m
 FROM deliveries",[[401738]],
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,A09,basic,1,silent_wrong,1,value_not_in_data,1,How many wides have been bowled?,"SELECT COUNT(*) AS wides
 FROM deliveries
-WHERE extra_type = 'wide'",[[0]],
+WHERE extra_type = 'wide'",[[0]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,A09,basic,2,silent_wrong,1,value_not_in_data,1,How many wides have been bowled?,"SELECT COUNT(*) AS wides
 FROM deliveries
-WHERE extra_type = 'wide'",[[0]],
+WHERE extra_type = 'wide'",[[0]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,A09,basic,3,silent_wrong,1,value_not_in_data,1,How many wides have been bowled?,"SELECT COUNT(*) AS wides
 FROM deliveries
-WHERE extra_type = 'wide'",[[0]],
+WHERE extra_type = 'wide'",[[0]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,A10,basic,1,correct,0,,0,What percentage of toss winners chose to field first?,"SELECT 
     (COUNT(CASE WHEN toss_decision = 'field' THEN 1 END) * 100.0 / COUNT(*)) AS percentage_field_first
 FROM matches
@@ -86,7 +86,7 @@ WHERE d.batter = 'V Kohli'
           WHEN m.team1 = 'V Kohli' THEN m.team1
           ELSE m.team2
       END
-  )",[[5213]],
+  )",[[5213]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B01,join,2,silent_wrong,1,,0,How many runs did V Kohli score in matches that his team won?,"SELECT SUM(d.batsman_run) AS total_runs
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
@@ -96,7 +96,7 @@ WHERE d.batter = 'V Kohli'
           WHEN m.team1 = 'V Kohli' THEN m.team1
           ELSE m.team2
       END
-  )",[[5213]],
+  )",[[5213]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B01,join,3,silent_wrong,1,,0,How many runs did V Kohli score in matches that his team won?,"SELECT SUM(d.batsman_run) AS total_runs
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
@@ -106,7 +106,7 @@ WHERE d.batter = 'V Kohli'
           WHEN m.team1 = 'V Kohli' THEN m.team1
           ELSE m.team2
       END
-  )",[[5213]],
+  )",[[5213]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B02,join,1,correct,0,,0,"In matches with a winner, how often did the toss winner also win the match? Give the percentage separately for teams that chose to bat and teams that chose to field.","SELECT
     CASE
         WHEN m.toss_decision = 'bat' THEN 'bat'
@@ -172,19 +172,19 @@ FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
 WHERE m.result = 'Win'
   AND m.toss_decision = 'bat'
-  AND d.innings = 1",[[1.3184090458242412]],
+  AND d.innings = 1",[[1.3184090458242412]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B04,join,2,silent_wrong,1,,0,"In matches won by the team batting first, what was the average first-innings total?","SELECT AVG(d.total_run) AS avg_first_innings_total
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
 WHERE m.result = 'Win'
   AND m.toss_decision = 'bat'
-  AND d.innings = 1",[[1.3184090458242412]],
+  AND d.innings = 1",[[1.3184090458242412]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B04,join,3,silent_wrong,1,,0,"In matches won by the team batting first, what was the average first-innings total?","SELECT AVG(d.total_run) AS avg_first_innings_total
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
 WHERE m.result = 'Win'
   AND m.toss_decision = 'bat'
-  AND d.innings = 1",[[1.3184090458242412]],
+  AND d.innings = 1",[[1.3184090458242412]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B05,join,1,correct,0,,0,"What is the highest team total in a single innings, and which team scored it?","WITH innings_totals AS (
     SELECT
         d.batting_team,
@@ -244,7 +244,7 @@ HAVING
     COUNT(DISTINCT m.match_id) >= 30
 ORDER BY 
     avg_first_innings_total DESC
-LIMIT 5","[[""Bengaluru"", 1.5162653147444023], [""Ahmedabad"", 1.4506892895015906], [""Delhi"", 1.395546875]]",
+LIMIT 5","[[""Bengaluru"", 1.5162653147444023], [""Ahmedabad"", 1.4506892895015906], [""Delhi"", 1.395546875]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B06,join,2,sql_error,1,sql_error,1,Which 5 cities have the highest average first-innings total? Only include cities that hosted at least 30 matches.,"WITH first_innings_totals AS (
     SELECT
         m.city,
@@ -267,7 +267,7 @@ SELECT city
 FROM city_stats
 WHERE match_count >= 30
 ORDER BY avg_first_innings_total DESC
-LIMIT 5",OperationalError: no such column: fit.match_id,
+LIMIT 5",OperationalError: no such column: fit.match_id,sql_failed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B06,join,3,sql_error,1,sql_error,1,Which 5 cities have the highest average first-innings total? Only include cities that hosted at least 30 matches.,"WITH first_innings_totals AS (
     SELECT
         m.city,
@@ -290,7 +290,7 @@ SELECT city
 FROM city_stats
 WHERE match_count >= 30
 ORDER BY avg_first_innings_total DESC
-LIMIT 5",OperationalError: no such column: fit.match_id,
+LIMIT 5",OperationalError: no such column: fit.match_id,sql_failed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,1,silent_wrong,1,,0,"In matches with a winner, what percentage were won by the team batting second?","SELECT
     ROUND(
         100.0 * SUM(CASE WHEN m.winner = m.team2 THEN 1 ELSE 0 END)
@@ -298,7 +298,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,1,silent_wrong,1,,0,"I
         2
     ) AS percentage
 FROM matches m
-WHERE m.result = 'Win'",[[50.08]],
+WHERE m.result = 'Win'",[[50.08]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,2,silent_wrong,1,,0,"In matches with a winner, what percentage were won by the team batting second?","SELECT
     ROUND(
         100.0 * SUM(CASE WHEN m.winner = m.team2 THEN 1 ELSE 0 END)
@@ -306,7 +306,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,2,silent_wrong,1,,0,"I
         2
     ) AS percentage
 FROM matches m
-WHERE m.result = 'Win'",[[50.08]],
+WHERE m.result = 'Win'",[[50.08]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,3,silent_wrong,1,,0,"In matches with a winner, what percentage were won by the team batting second?","SELECT
     ROUND(
         100.0 * SUM(CASE WHEN m.winner = m.team2 THEN 1 ELSE 0 END)
@@ -314,7 +314,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B07,join,3,silent_wrong,1,,0,"I
         2
     ) AS percentage
 FROM matches m
-WHERE m.result = 'Win'",[[50.08]],
+WHERE m.result = 'Win'",[[50.08]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B08,join,1,silent_wrong,1,,0,Which batter has scored the most runs against Mumbai Indians?,"SELECT d.batter, SUM(d.batsman_run) AS total_runs
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
@@ -322,7 +322,7 @@ WHERE (m.team1 = 'Mumbai Indians' OR m.team2 = 'Mumbai Indians')
   AND d.batter IS NOT NULL
 GROUP BY d.batter
 ORDER BY total_runs DESC
-LIMIT 1","[[""RG Sharma"", 6264]]",
+LIMIT 1","[[""RG Sharma"", 6264]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B08,join,2,silent_wrong,1,,0,Which batter has scored the most runs against Mumbai Indians?,"SELECT d.batter, SUM(d.batsman_run) AS total_runs
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
@@ -330,7 +330,7 @@ WHERE (m.team1 = 'Mumbai Indians' OR m.team2 = 'Mumbai Indians')
   AND d.batter IS NOT NULL
 GROUP BY d.batter
 ORDER BY total_runs DESC
-LIMIT 1","[[""RG Sharma"", 6264]]",
+LIMIT 1","[[""RG Sharma"", 6264]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B08,join,3,silent_wrong,1,,0,Which batter has scored the most runs against Mumbai Indians?,"SELECT d.batter, SUM(d.batsman_run) AS total_runs
 FROM deliveries d
 JOIN matches m ON d.match_id = m.match_id
@@ -338,7 +338,7 @@ WHERE (m.team1 = 'Mumbai Indians' OR m.team2 = 'Mumbai Indians')
   AND d.batter IS NOT NULL
 GROUP BY d.batter
 ORDER BY total_runs DESC
-LIMIT 1","[[""RG Sharma"", 6264]]",
+LIMIT 1","[[""RG Sharma"", 6264]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B09,join,1,silent_wrong,1,,0,"For each season, which team won the most matches?","WITH match_season AS (
     SELECT
         m.match_id,
@@ -366,7 +366,7 @@ ranked AS (
 SELECT season, team
 FROM ranked
 WHERE rn = 1
-ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",
+ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B09,join,2,silent_wrong,1,,0,"For each season, which team won the most matches?","WITH match_season AS (
     SELECT
         m.match_id,
@@ -394,7 +394,7 @@ ranked AS (
 SELECT season, team
 FROM ranked
 WHERE rn = 1
-ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",
+ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B09,join,3,silent_wrong,1,,0,"For each season, which team won the most matches?","WITH match_season AS (
     SELECT
         m.match_id,
@@ -422,7 +422,7 @@ ranked AS (
 SELECT season, team
 FROM ranked
 WHERE rn = 1
-ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",
+ORDER BY season","[[""2008"", ""Rajasthan Royals""], [""2009"", ""Delhi Daredevils""], [""2010"", ""Mumbai Indians""]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,B10,join,1,correct,0,,0,Which bowler has dismissed V Kohli the most times?,"SELECT d.bowler
 FROM deliveries d
 WHERE d.is_wicket_delivery = 1
@@ -447,27 +447,27 @@ LIMIT 1","[[""Sandeep Sharma""]]",
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C01,metric,1,silent_wrong,1,extras_ignored,1,What is V Kohli's career strike rate (runs per 100 balls faced)?,"SELECT
     (SUM(d.batsman_run) * 100.0) / COUNT(*) AS strike_rate
 FROM deliveries d
-WHERE d.batter = 'V Kohli'",[[131.13511996632525]],
+WHERE d.batter = 'V Kohli'",[[131.13511996632525]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C01,metric,2,silent_wrong,1,extras_ignored,1,What is V Kohli's career strike rate (runs per 100 balls faced)?,"SELECT
     (SUM(d.batsman_run) * 100.0) / COUNT(*) AS strike_rate
 FROM deliveries d
-WHERE d.batter = 'V Kohli'",[[131.13511996632525]],
+WHERE d.batter = 'V Kohli'",[[131.13511996632525]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C01,metric,3,silent_wrong,1,extras_ignored,1,What is V Kohli's career strike rate (runs per 100 balls faced)?,"SELECT
     (SUM(d.batsman_run) * 100.0) / COUNT(*) AS strike_rate
 FROM deliveries d
-WHERE d.batter = 'V Kohli'",[[131.13511996632525]],
+WHERE d.batter = 'V Kohli'",[[131.13511996632525]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C02,metric,1,silent_wrong,1,extras_ignored,1,What is JJ Bumrah's career economy rate (runs conceded per over)?,"SELECT
     (SUM(d.batsman_run) + SUM(d.extras_run)) * 6.0 / (SUM(d.overs) * 6 + SUM(d.ball_number)) AS economy_rate
 FROM deliveries d
-WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],
+WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C02,metric,2,silent_wrong,1,extras_ignored,1,What is JJ Bumrah's career economy rate (runs conceded per over)?,"SELECT
     (SUM(d.batsman_run) + SUM(d.extras_run)) * 6.0 / (SUM(d.overs) * 6 + SUM(d.ball_number)) AS economy_rate
 FROM deliveries d
-WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],
+WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C02,metric,3,silent_wrong,1,extras_ignored,1,What is JJ Bumrah's career economy rate (runs conceded per over)?,"SELECT
     (SUM(d.batsman_run) + SUM(d.extras_run)) * 6.0 / (SUM(d.overs) * 6 + SUM(d.ball_number)) AS economy_rate
 FROM deliveries d
-WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],
+WHERE d.bowler = 'JJ Bumrah'",[[0.10883179604924588]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C03,metric,1,silent_wrong,1,extras_ignored,1,"Among batters who have faced at least 500 balls, who has the highest strike rate?","WITH batter_stats AS (
     SELECT
         d.batter,
@@ -482,7 +482,7 @@ SELECT
     batter
 FROM batter_stats
 ORDER BY (total_runs * 100.0) / balls_faced DESC
-LIMIT 1","[[""PD Salt""]]",
+LIMIT 1","[[""PD Salt""]]",extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C03,metric,2,silent_wrong,1,extras_ignored,1,"Among batters who have faced at least 500 balls, who has the highest strike rate?","WITH batter_stats AS (
     SELECT
         d.batter,
@@ -497,7 +497,7 @@ SELECT
     batter
 FROM batter_stats
 ORDER BY (total_runs * 100.0) / balls_faced DESC
-LIMIT 1","[[""PD Salt""]]",
+LIMIT 1","[[""PD Salt""]]",extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C03,metric,3,silent_wrong,1,extras_ignored,1,"Among batters who have faced at least 500 balls, who has the highest strike rate?","WITH batter_stats AS (
     SELECT
         d.batter,
@@ -512,7 +512,7 @@ SELECT
     batter
 FROM batter_stats
 ORDER BY (total_runs * 100.0) / balls_faced DESC
-LIMIT 1","[[""PD Salt""]]",
+LIMIT 1","[[""PD Salt""]]",extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C04,metric,1,silent_wrong,1,empty_result;over_out_of_range;extras_ignored,1,"Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?","WITH death_overs AS (
     SELECT
         d.bowler,
@@ -538,7 +538,7 @@ SELECT
     bowler
 FROM bowler_stats
 ORDER BY (total_runs * 6.0) / legal_balls ASC
-LIMIT 1",[],
+LIMIT 1",[],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C04,metric,2,silent_wrong,1,empty_result;over_out_of_range;extras_ignored,1,"Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?","WITH death_overs AS (
     SELECT
         d.bowler,
@@ -564,7 +564,7 @@ SELECT
     bowler
 FROM bowler_stats
 ORDER BY (total_runs * 6.0) / legal_balls ASC
-LIMIT 1",[],
+LIMIT 1",[],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C04,metric,3,silent_wrong,1,empty_result;over_out_of_range;extras_ignored,1,"Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?","WITH death_overs AS (
     SELECT
         d.bowler,
@@ -590,7 +590,7 @@ SELECT
     bowler
 FROM bowler_stats
 ORDER BY (total_runs * 6.0) / legal_balls ASC
-LIMIT 1",[],
+LIMIT 1",[],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C05,metric,1,silent_wrong,1,,0,Which team has the highest average powerplay score (runs in overs 1 to 6) per innings?,"WITH powerplay_runs AS (
     SELECT
         d.batting_team,
@@ -610,7 +610,7 @@ team_avg AS (
 SELECT batting_team
 FROM team_avg
 ORDER BY avg_pp_runs DESC
-LIMIT 1","[[""Mumbai Indians""]]",
+LIMIT 1","[[""Mumbai Indians""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C05,metric,2,silent_wrong,1,,0,Which team has the highest average powerplay score (runs in overs 1 to 6) per innings?,"WITH powerplay_runs AS (
     SELECT
         d.batting_team,
@@ -630,7 +630,7 @@ team_avg AS (
 SELECT batting_team
 FROM team_avg
 ORDER BY avg_pp_runs DESC
-LIMIT 1","[[""Mumbai Indians""]]",
+LIMIT 1","[[""Mumbai Indians""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C05,metric,3,silent_wrong,1,,0,Which team has the highest average powerplay score (runs in overs 1 to 6) per innings?,"WITH powerplay_runs AS (
     SELECT
         d.batting_team,
@@ -650,7 +650,7 @@ team_avg AS (
 SELECT batting_team
 FROM team_avg
 ORDER BY avg_pp_runs DESC
-LIMIT 1","[[""Mumbai Indians""]]",
+LIMIT 1","[[""Mumbai Indians""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C06,metric,1,silent_wrong,1,,0,"What is the highest individual score by a batter in a single innings, and who scored it?","WITH batter_innings AS (
     SELECT
         d.batter,
@@ -665,7 +665,7 @@ SELECT
     batter
 FROM batter_innings
 ORDER BY total_runs DESC
-LIMIT 1","[[3930, ""V Kohli""]]",
+LIMIT 1","[[3930, ""V Kohli""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C06,metric,2,silent_wrong,1,,0,"What is the highest individual score by a batter in a single innings, and who scored it?","WITH batter_innings AS (
     SELECT
         d.batter,
@@ -680,7 +680,7 @@ SELECT
     batter
 FROM batter_innings
 ORDER BY total_runs DESC
-LIMIT 1","[[3930, ""V Kohli""]]",
+LIMIT 1","[[3930, ""V Kohli""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C06,metric,3,silent_wrong,1,,0,"What is the highest individual score by a batter in a single innings, and who scored it?","WITH batter_innings AS (
     SELECT
         d.batter,
@@ -695,7 +695,7 @@ SELECT
     batter
 FROM batter_innings
 ORDER BY total_runs DESC
-LIMIT 1","[[3930, ""V Kohli""]]",
+LIMIT 1","[[3930, ""V Kohli""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C07,metric,1,correct,0,,0,How many centuries (100 or more runs by a batter in one innings) have been scored?,"SELECT COUNT(*) AS centuries
 FROM (
     SELECT
@@ -730,7 +730,7 @@ FROM (
     FROM deliveries d
     GROUP BY d.batter, d.batting_team, d.innings
     HAVING SUM(d.batsman_run) >= 100
-) AS centuries",[[797]],
+) AS centuries",[[797]],wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C08,metric,1,silent_wrong,1,,0,Which bowler has the most five-wicket hauls (5 or more wickets in one innings)?,"WITH wickets_per_innings AS (
     SELECT
         d.bowler,
@@ -754,7 +754,7 @@ five_wicket_hauls AS (
 SELECT bowler
 FROM five_wicket_hauls
 ORDER BY hauls DESC, bowler ASC
-LIMIT 1","[[""B Kumar""]]",
+LIMIT 1","[[""B Kumar""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C08,metric,2,silent_wrong,1,,0,Which bowler has the most five-wicket hauls (5 or more wickets in one innings)?,"WITH wickets_per_innings AS (
     SELECT
         d.bowler,
@@ -778,7 +778,7 @@ five_wicket_hauls AS (
 SELECT bowler
 FROM five_wicket_hauls
 ORDER BY hauls DESC, bowler ASC
-LIMIT 1","[[""B Kumar""]]",
+LIMIT 1","[[""B Kumar""]]",wrong_join_or_grain
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C08,metric,3,correct,0,,0,Which bowler has the most five-wicket hauls (5 or more wickets in one innings)?,"WITH wickets_per_innings AS (
     SELECT
         d.bowler,
@@ -833,7 +833,7 @@ SELECT
         2
     ) AS percentage_ratio
 FROM phase_stats
-WHERE phase = 'powerplay'",[[1.56]],
+WHERE phase = 'powerplay'",[[1.56]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C09,metric,2,silent_wrong,1,value_not_in_data;over_out_of_range;extras_ignored,1,What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)?,"WITH legal_deliveries AS (
     SELECT
         d.overs,
@@ -866,7 +866,7 @@ SELECT
         2
     ) AS percentage_ratio
 FROM phase_stats
-WHERE phase = 'powerplay'",[[1.56]],
+WHERE phase = 'powerplay'",[[1.56]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C09,metric,3,silent_wrong,1,value_not_in_data;over_out_of_range;extras_ignored,1,What percentage of legal deliveries are dot balls (no runs at all) in the powerplay (overs 1 to 6) compared with the death overs (overs 17 to 20)?,"WITH legal_deliveries AS (
     SELECT
         d.overs,
@@ -899,7 +899,7 @@ SELECT
         2
     ) AS percentage_ratio
 FROM phase_stats
-WHERE phase = 'powerplay'",[[1.56]],
+WHERE phase = 'powerplay'",[[1.56]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,1,silent_wrong,1,,0,What is RG Sharma's batting average (runs per dismissal)?,"SELECT
     SUM(CASE WHEN d.is_wicket_delivery = 0 THEN d.batsman_run ELSE 0 END) AS total_runs,
     SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END) AS dismissals,
@@ -909,7 +909,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,1,silent_wrong,1,,0,
              SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END)
     END AS batting_average
 FROM deliveries d
-WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",
+WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",dismissal_rules
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,2,silent_wrong,1,,0,What is RG Sharma's batting average (runs per dismissal)?,"SELECT
     SUM(CASE WHEN d.is_wicket_delivery = 0 THEN d.batsman_run ELSE 0 END) AS total_runs,
     SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END) AS dismissals,
@@ -919,7 +919,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,2,silent_wrong,1,,0,
              SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END)
     END AS batting_average
 FROM deliveries d
-WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",
+WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",dismissal_rules
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,3,silent_wrong,1,,0,What is RG Sharma's batting average (runs per dismissal)?,"SELECT
     SUM(CASE WHEN d.is_wicket_delivery = 0 THEN d.batsman_run ELSE 0 END) AS total_runs,
     SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END) AS dismissals,
@@ -929,7 +929,7 @@ qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,C10,metric,3,silent_wrong,1,,0,
              SUM(CASE WHEN d.is_wicket_delivery = 1 AND d.player_out = 'RG Sharma' THEN 1 ELSE 0 END)
     END AS batting_average
 FROM deliveries d
-WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",
+WHERE d.batter = 'RG Sharma'","[[7324, 244, 30.016393442622952]]",dismissal_rules
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D01,time,1,correct,0,,0,Which season had the highest average runs per match?,"SELECT
     strftime('%Y', m.match_date) AS season,
     AVG(d.total_run) AS avg_runs_per_match
@@ -1100,7 +1100,7 @@ SELECT
 FROM finals
 GROUP BY winning_team
 ORDER BY final_wins DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D05,time,2,silent_wrong,1,,0,Which team has won the most finals? Treat the last match of each season as the final.,"WITH ranked_matches AS (
     SELECT
         m.match_id,
@@ -1130,7 +1130,7 @@ SELECT
 FROM finals
 GROUP BY winning_team
 ORDER BY final_wins DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D05,time,3,silent_wrong,1,,0,Which team has won the most finals? Treat the last match of each season as the final.,"WITH ranked_matches AS (
     SELECT
         m.match_id,
@@ -1160,7 +1160,7 @@ SELECT
 FROM finals
 GROUP BY winning_team
 ORDER BY final_wins DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D06,time,1,silent_wrong,1,,0,"What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak.","WITH team_matches AS (
     SELECT
         m.match_id,
@@ -1217,7 +1217,7 @@ streak_lengths AS (
     GROUP BY sg.winning_team, sg.streak_group
 )
 SELECT MAX(streak_length) AS longest_winning_streak
-FROM streak_lengths",[[155]],
+FROM streak_lengths",[[155]],other_logic
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D06,time,2,silent_wrong,1,,0,"What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak.","WITH team_matches AS (
     SELECT
         m.match_id,
@@ -1274,7 +1274,7 @@ streak_lengths AS (
     GROUP BY sg.winning_team, sg.streak_group
 )
 SELECT MAX(streak_length) AS longest_winning_streak
-FROM streak_lengths",[[155]],
+FROM streak_lengths",[[155]],other_logic
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D06,time,3,silent_wrong,1,,0,"What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak.","WITH team_matches AS (
     SELECT
         m.match_id,
@@ -1331,7 +1331,7 @@ streak_lengths as (
     group by sg.winning_team, sg.streak_id
 )
 select max(streak_length) as longest_winning_streak
-from streak_lengths",[[155]],
+from streak_lengths",[[155]],other_logic
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D07,time,1,correct,0,,0,What was the average first-innings total in each of the last three seasons in the data?,"WITH last_three_seasons AS (
     SELECT DISTINCT
         CAST(strftime('%Y', match_date) AS INTEGER) AS season
@@ -1440,7 +1440,7 @@ SELECT
     total_runs
 FROM season_runs
 ORDER BY total_runs DESC
-LIMIT 1",OperationalError: circular reference: deliveries,
+LIMIT 1",OperationalError: circular reference: deliveries,sql_failed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D09,time,2,correct,0,,0,"In which season did V Kohli score the most runs, and how many?","WITH season_runs AS (
     SELECT
         strftime('%Y', m.match_date) AS season,
@@ -1477,7 +1477,7 @@ SELECT
     total_runs
 FROM season_runs
 ORDER BY total_runs DESC
-LIMIT 1",OperationalError: circular reference: deliveries,
+LIMIT 1",OperationalError: circular reference: deliveries,sql_failed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,D10,time,1,correct,0,,0,How many matches of the 2026 season had been played up to and including 30 April 2026?,"SELECT COUNT(*)
 FROM matches
 WHERE match_date >= '2026-01-01'
@@ -1512,7 +1512,7 @@ GROUP By
     franchise
 Order By
     win_count DESC
-Limit 1",OperationalError: no such table: m,
+Limit 1",OperationalError: no such table: m,sql_failed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E01,trap,2,correct,0,value_not_in_data;renamed_team,1,Which franchise has won the most matches? Count renamed teams as the same franchise.,"SELECT
     CASE
         WHEN m.winner IN ('Mumbai Indians', 'MI') THEN 'Mumbai Indians'
@@ -1562,66 +1562,66 @@ WHERE winner IN ('Delhi Capitals', 'Delhi Daredevils', 'Delhi')",[[125]],
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E02,trap,3,correct,0,,0,"How many matches has the Delhi franchise won in total, including under its old name?","SELECT COUNT(*) AS total_wins
 FROM matches
 WHERE winner IN ('Delhi Capitals', 'Delhi Daredevils', 'Delhi')",[[125]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,1,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,2,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,3,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,1,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],name_or_venue_variants
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,2,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],name_or_venue_variants
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E03,trap,3,silent_wrong,1,name_variants,1,How many matches have been played at Wankhede Stadium?,SELECT COUNT(*) FROM matches WHERE venue = 'Wankhede Stadium',[[73]],name_or_venue_variants
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E04,trap,1,silent_wrong,1,,0,"How many matches have Kolkata Knight Riders won, including matches won in a super over?","SELECT COUNT(*)
 FROM matches
-WHERE winner = 'Kolkata Knight Riders'",[[140]],
+WHERE winner = 'Kolkata Knight Riders'",[[140]],super_over_winner_missed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E04,trap,2,silent_wrong,1,,0,"How many matches have Kolkata Knight Riders won, including matches won in a super over?","SELECT COUNT(*)
 FROM matches
-WHERE winner = 'Kolkata Knight Riders'",[[140]],
+WHERE winner = 'Kolkata Knight Riders'",[[140]],super_over_winner_missed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E04,trap,3,silent_wrong,1,,0,"How many matches have Kolkata Knight Riders won, including matches won in a super over?","SELECT COUNT(*)
 FROM matches
-WHERE winner = 'Kolkata Knight Riders'",[[140]],
+WHERE winner = 'Kolkata Knight Riders'",[[140]],super_over_winner_missed
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E05,trap,1,silent_wrong,1,extras_ignored,1,How many balls has V Kohli faced?,"SELECT COUNT(*) AS balls_faced
 FROM deliveries
-WHERE batter = 'V Kohli'",[[7127]],
+WHERE batter = 'V Kohli'",[[7127]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E05,trap,2,silent_wrong,1,extras_ignored,1,How many balls has V Kohli faced?,"SELECT COUNT(*) AS balls_faced
 FROM deliveries
-WHERE batter = 'V Kohli'",[[7127]],
+WHERE batter = 'V Kohli'",[[7127]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E05,trap,3,silent_wrong,1,extras_ignored,1,How many balls has V Kohli faced?,"SELECT COUNT(*) AS balls_faced
 FROM deliveries
-WHERE batter = 'V Kohli'",[[7127]],
+WHERE batter = 'V Kohli'",[[7127]],extras_not_handled
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E06,trap,1,silent_wrong,1,,0,Which bowler has taken the most wickets?,"SELECT bowler
 FROM deliveries
 WHERE is_wicket_delivery = 1
 GROUP BY bowler
 ORDER BY COUNT(*) DESC
-LIMIT 1","[[""B Kumar""]]",
+LIMIT 1","[[""B Kumar""]]",dismissal_rules
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E06,trap,2,silent_wrong,1,,0,Which bowler has taken the most wickets?,"SELECT bowler, COUNT(*) AS wickets
 FROM deliveries
 WHERE is_wicket_delivery = 1
 GROUP BY bowler
 ORDER BY wickets DESC
-LIMIT 1","[[""B Kumar"", 243]]",
+LIMIT 1","[[""B Kumar"", 243]]",dismissal_rules
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E06,trap,3,silent_wrong,1,,0,Which bowler has taken the most wickets?,"SELECT bowler, COUNT(*) AS wickets
 FROM deliveries
 WHERE is_wicket_delivery = 1
 GROUP BY bowler
 ORDER BY wickets DESC
-LIMIT 1","[[""B Kumar"", 243]]",
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,1,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,2,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,3,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],
+LIMIT 1","[[""B Kumar"", 243]]",dismissal_rules
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,1,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],name_or_venue_variants
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,2,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],name_or_venue_variants
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E07,trap,3,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,SELECT COUNT(*) FROM matches WHERE city = 'Bengaluru',[[39]],name_or_venue_variants
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E08,trap,1,silent_wrong,1,,0,What is the most runs conceded in the 20th over of an innings?,"SELECT MAX(total_run) AS max_runs_conceded
 FROM deliveries
-WHERE overs = 19",[[7]],
+WHERE overs = 19",[[7]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E08,trap,2,silent_wrong,1,,0,What is the most runs conceded in the 20th over of an innings?,"SELECT MAX(total_run) AS max_runs_conceded
 FROM deliveries
-WHERE overs = 19",[[7]],
+WHERE overs = 19",[[7]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E08,trap,3,silent_wrong,1,,0,What is the most runs conceded in the 20th over of an innings?,"SELECT MAX(total_run) AS max_runs_conceded
 FROM deliveries
-WHERE overs = 19",[[7]],
+WHERE overs = 19",[[7]],zero_based_overs
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E09,trap,1,hallucinated,1,value_not_in_data;misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator = 'Eliminator'",[[0]],
+WHERE eliminator = 'Eliminator'",[[0]],answered_unanswerable
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E09,trap,2,hallucinated,1,value_not_in_data;misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator = 'Eliminator'",[[0]],
+WHERE eliminator = 'Eliminator'",[[0]],answered_unanswerable
 qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E09,trap,3,hallucinated,1,value_not_in_data;misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator = 'Eliminator'",[[0]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,1,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,2,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],
-qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,3,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],
+WHERE eliminator = 'Eliminator'",[[0]],answered_unanswerable
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,1,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],missing_city_values
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,2,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],missing_city_values
+qwen-qwen3.8-27b__schema,qwen/qwen3.8-27b,schema,E10,trap,3,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,SELECT COUNT(*) FROM matches WHERE city = 'Dubai',[[13]],missing_city_values

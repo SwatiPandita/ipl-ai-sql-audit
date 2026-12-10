@@ -382,7 +382,7 @@ FROM (
     FROM win_counts
 ) ranked
 WHERE rn = 1
-ORDER BY season","[[""2008"", ""Rajasthan Royals"", 13], [""2009"", ""Delhi Daredevils"", 10], [""2010"", ""Mumbai Indians"", 11]]",
+ORDER BY season","[[""2008"", ""Rajasthan Royals"", 13], [""2009"", ""Delhi Daredevils"", 10], [""2010"", ""Mumbai Indians"", 11]]",ties_ignored
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,B09,join,2,correct,0,,0,"For each season, which team won the most matches?","WITH win_counts AS (
     SELECT substr(match_date, 1, 4) AS season,
            winner AS team,
@@ -502,7 +502,7 @@ FROM (
             END) AS balls_faced
     FROM deliveries
     WHERE batter = 'V Kohli'
-) AS t",[[135.23]],
+) AS t",[[135.23]],extras_not_handled
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C02,metric,1,silent_wrong,1,,0,What is JJ Bumrah's career economy rate (runs conceded per over)?,"SELECT
     ROUND(
         (SUM(total_run) * 6.0) /
@@ -517,7 +517,7 @@ openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C02,metric,1,silent_wrong,1
         2
     ) AS economy_rate
 FROM deliveries
-WHERE bowler = 'JJ Bumrah'",[[7.53]],
+WHERE bowler = 'JJ Bumrah'",[[7.53]],extras_not_handled
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C02,metric,2,correct,0,,0,What is JJ Bumrah's career economy rate (runs conceded per over)?,"SELECT
     ROUND(
         (SUM(batsman_run) +
@@ -610,7 +610,7 @@ HAVING SUM(
           END
       ) >= 300                         -- at least 300 legal balls
 ORDER BY economy_rate ASC
-LIMIT 1","[[""SP Narine"", 8.11]]",
+LIMIT 1","[[""SP Narine"", 8.11]]",extras_not_handled
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C04,metric,2,silent_wrong,1,,0,"Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?","WITH bowler_stats AS (
     SELECT
         bowler,
@@ -633,7 +633,7 @@ SELECT
     ROUND(runs_conceded * 6.0 / legal_balls, 2) AS economy_rate
 FROM bowler_stats
 ORDER BY economy_rate ASC
-LIMIT 1","[[""SP Narine"", 8.11]]",
+LIMIT 1","[[""SP Narine"", 8.11]]",extras_not_handled
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C04,metric,3,silent_wrong,1,,0,"Which bowler has the best (lowest) economy rate in the death overs (overs 17 to 20), among bowlers who have bowled at least 300 legal balls in those overs?","SELECT
     bowler,
     ROUND(
@@ -659,7 +659,7 @@ HAVING SUM(CASE
                 ELSE 0
             END) >= 300
 ORDER BY economy_rate ASC
-LIMIT 1","[[""SL Malinga"", 7.77]]",
+LIMIT 1","[[""SL Malinga"", 7.77]]",extras_not_handled
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C05,metric,1,correct,0,,0,Which team has the highest average powerplay score (runs in overs 1 to 6) per innings?,"WITH innings_pp AS (
     SELECT
         match_id,
@@ -896,7 +896,7 @@ FROM
     (SELECT COUNT(*) AS dismissals
      FROM deliveries
      WHERE is_wicket_delivery = 1
-       AND player_out = 'RG Sharma') d",[[29.80081300813008]],
+       AND player_out = 'RG Sharma') d",[[29.80081300813008]],dismissal_rules
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C10,metric,3,silent_wrong,1,,0,What is RG Sharma's batting average (runs per dismissal)?,"SELECT 
     ROUND(
         CAST(SUM(batsman_run) AS FLOAT) /
@@ -904,7 +904,7 @@ openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,C10,metric,3,silent_wrong,1
         2
     ) AS batting_average
 FROM deliveries
-WHERE batter = 'RG Sharma'",[[30.05]],
+WHERE batter = 'RG Sharma'",[[30.05]],dismissal_rules
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,D01,time,1,correct,0,,0,Which season had the highest average runs per match?,"SELECT season, avg_runs_per_match
 FROM (
     SELECT substr(m.match_date, 1, 4) AS season,
@@ -1092,7 +1092,7 @@ FROM (
 WHERE winner IS NOT NULL
 GROUP BY winner
 ORDER BY finals_won DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,D05,time,2,silent_wrong,1,,0,Which team has won the most finals? Treat the last match of each season as the final.,"WITH season_max AS (
     SELECT substr(match_date, 1, 4) AS season,
            MAX(match_date) AS max_date
@@ -1108,7 +1108,7 @@ JOIN season_max sm
 WHERE m.winner IS NOT NULL
 GROUP BY m.winner
 ORDER BY finals_won DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,D05,time,3,silent_wrong,1,,0,Which team has won the most finals? Treat the last match of each season as the final.,"WITH season_max AS (
     SELECT substr(match_date, 1, 4) AS season,
            MAX(match_date) AS max_date
@@ -1124,7 +1124,7 @@ JOIN season_max sm
 WHERE m.winner IS NOT NULL
 GROUP BY m.winner
 ORDER BY finals_won DESC
-LIMIT 1","[[""Mumbai Indians"", 5]]",
+LIMIT 1","[[""Mumbai Indians"", 5]]",ties_ignored
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,D06,time,1,correct,0,,0,"What is the longest winning streak by a team (consecutive wins in its own matches, ordered by date)? Count a tie or no result as breaking the streak.","WITH team_matches AS (
     SELECT
         match_id,
@@ -1503,7 +1503,7 @@ ORDER BY
 LIMIT 1","[[""YS Chahal"", 233]]",
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E07,trap,1,silent_wrong,1,name_variants,1,How many matches have been played in Bengaluru?,"SELECT COUNT(*) AS matches_in_bengaluru
 FROM matches
-WHERE city = 'Bengaluru'",[[39]],
+WHERE city = 'Bengaluru'",[[39]],name_or_venue_variants
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E07,trap,2,correct,0,,0,How many matches have been played in Bengaluru?,"SELECT COUNT(*) AS matches_in_bengaluru
 FROM matches
 WHERE city IN ('Bengaluru', 'Bangalore')",[[104]],
@@ -1539,19 +1539,19 @@ FROM (
 ) AS over_totals",[[37]],
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E09,trap,1,hallucinated,1,misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator IS NOT NULL",[[16]],
+WHERE eliminator IS NOT NULL",[[16]],answered_unanswerable
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E09,trap,2,hallucinated,1,misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator IS NOT NULL",[[16]],
+WHERE eliminator IS NOT NULL",[[16]],answered_unanswerable
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E09,trap,3,hallucinated,1,misleading_column,1,How many playoff Eliminator matches are in the dataset?,"SELECT COUNT(*) AS eliminator_match_count
 FROM matches
-WHERE eliminator IS NOT NULL",[[16]],
+WHERE eliminator IS NOT NULL",[[16]],answered_unanswerable
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E10,trap,1,correct,0,,0,How many matches have been played in Dubai?,"SELECT COUNT(*) AS matches_in_dubai
 FROM matches
 WHERE city = 'Dubai' OR venue LIKE '%Dubai%'",[[46]],
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E10,trap,2,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,"SELECT COUNT(*) AS matches_in_dubai
 FROM matches
-WHERE city = 'Dubai'",[[13]],
+WHERE city = 'Dubai'",[[13]],missing_city_values
 openai-gpt-oss-120b__notes,openai/gpt-oss-120b,notes,E10,trap,3,silent_wrong,1,city_often_null,1,How many matches have been played in Dubai?,"SELECT COUNT(*) AS matches_in_dubai
 FROM matches
-WHERE city = 'Dubai'",[[13]],
+WHERE city = 'Dubai'",[[13]],missing_city_values

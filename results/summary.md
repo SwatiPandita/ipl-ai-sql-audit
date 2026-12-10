@@ -65,6 +65,29 @@ Questions are grouped by the trap written in `questions.json` (a question can ha
 | Integer division | 1 | 100% | 100% |
 | Today's date | 1 | 100% | 89% |
 
+## Root causes of wrong answers
+
+286 wrong answers across all runs, each given one cause by reading its SQL against the verified SQL (`src/label_causes.py`).
+
+| Cause | What went wrong | Wrong answers | Share | Schema only | With notes |
+|---|---|---:|---:|---:|---:|
+| extras_not_handled | Wides, no-balls or byes counted wrongly | 64 | 22% | 45 | 19 |
+| wrong_join_or_grain | Wrong grouping, join or stand-in for the real quantity | 36 | 13% | 24 | 12 |
+| zero_based_overs | Got the over range wrong: the data stores overs as 0 to 19 | 36 | 13% | 27 | 9 |
+| ties_ignored | Returned one row where two teams were level | 30 | 10% | 16 | 14 |
+| dismissal_rules | Counted dismissals that are not credited to the bowler or batter | 26 | 9% | 18 | 8 |
+| name_or_venue_variants | Matched one spelling of a venue or city that has two | 22 | 8% | 18 | 4 |
+| sql_failed | The SQL failed or timed out | 15 | 5% | 5 | 10 |
+| answered_unanswerable | Gave an answer to a question the data cannot answer | 15 | 5% | 9 | 6 |
+| missing_city_values | Filtered on city, which is empty for many Dubai and Sharjah matches | 14 | 5% | 9 | 5 |
+| super_over_winner_missed | Missed super over winners, stored in the eliminator column | 9 | 3% | 9 | 0 |
+| refused_answerable | Refused a question the data can answer | 7 | 2% | 7 | 0 |
+| other_logic | Other logic error | 4 | 1% | 3 | 1 |
+| format_mismatch | Right value in a different format, scored as wrong | 3 | 1% | 0 | 3 |
+| wrong_column_meaning | Treated a column as something it is not | 3 | 1% | 3 | 0 |
+| no_sql_returned | No SQL in the reply | 1 | 0% | 0 | 1 |
+| ambiguous_interpretation | A reasonable but different reading of the question | 1 | 0% | 0 | 1 |
+
 ## Validator flags
 
 | Flag | Meaning | Times raised | On wrong answers |
@@ -379,6 +402,8 @@ Questions are grouped by the trap written in `questions.json` (a question can ha
 | qwen-qwen3.8-27b__schema | E10 | 1 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
 | qwen-qwen3.8-27b__schema | E10 | 2 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
 | qwen-qwen3.8-27b__schema | E10 | 3 | silent_wrong | city_often_null | How many matches have been played in Dubai? |
+
+![Root causes](charts/root_causes.png)
 
 ![Documentation vs model size](charts/headline.png)
 

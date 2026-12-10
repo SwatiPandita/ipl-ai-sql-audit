@@ -77,6 +77,16 @@ svg text { font-family: var(--body); }
 @media (max-width: 560px) { .cat-table { font-size: 13px; } .cat-table th, .cat-table td { padding: 8px 5px; } .cat-table thead th { font-size: 11px; letter-spacing: 0; } }
 
 /* failures */
+.cause-list { display: flex; flex-direction: column; gap: 10px; }
+.crow { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; }
+.cbars { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.brow { display: flex; align-items: center; gap: 8px; padding-right: 28px; }
+.cbar { display: block; height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; flex: none; }
+.cbar.s, .sw.s { background: var(--base); } .cbar.n, .sw.n { background: var(--accent); }
+.cn { font: 600 12px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.clegend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+@media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .fails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 860px) { .fails { grid-template-columns: minmax(0, 1fr); } }
 .fail { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -201,6 +211,53 @@ footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 13px; 
         <button class="chip" data-open="E09">See the SQL</button>
       </article>
     </div>
+  </section>
+
+  <section aria-labelledby="cause-h">
+    <h2 id="cause-h">What the wrong answers got wrong</h2>
+    <p class="muted">All 286 wrong answers are labelled with a cause. Most are not random slips: the same few data traps account for the bulk of them.</p>
+    <div class="chart-card">
+      <div class="clegend"><span><i class="sw s"></i>Schema only</span><span><i class="sw n"></i>With notes</span></div>
+      <div class="cause-list">
+      <div class="crow" data-cause="extras_not_handled" data-schema="45" data-notes="19">
+        <span class="clabel">Wides, no-balls, byes mishandled</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:100.0%"></span><span class="cn">45</span></span><span class="brow"><span class="cbar n" style="width:42.2%"></span><span class="cn">19</span></span></span>
+      </div>
+      <div class="crow" data-cause="wrong_join_or_grain" data-schema="24" data-notes="12">
+        <span class="clabel">Wrong grouping or join</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:53.3%"></span><span class="cn">24</span></span><span class="brow"><span class="cbar n" style="width:26.7%"></span><span class="cn">12</span></span></span>
+      </div>
+      <div class="crow" data-cause="zero_based_overs" data-schema="27" data-notes="9">
+        <span class="clabel">Over range wrong (0-based)</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:60.0%"></span><span class="cn">27</span></span><span class="brow"><span class="cbar n" style="width:20.0%"></span><span class="cn">9</span></span></span>
+      </div>
+      <div class="crow" data-cause="ties_ignored" data-schema="16" data-notes="14">
+        <span class="clabel">Tie: returned one of two teams</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:35.6%"></span><span class="cn">16</span></span><span class="brow"><span class="cbar n" style="width:31.1%"></span><span class="cn">14</span></span></span>
+      </div>
+      <div class="crow" data-cause="dismissal_rules" data-schema="18" data-notes="8">
+        <span class="clabel">Wrong dismissals counted</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:40.0%"></span><span class="cn">18</span></span><span class="brow"><span class="cbar n" style="width:17.8%"></span><span class="cn">8</span></span></span>
+      </div>
+      <div class="crow" data-cause="name_or_venue_variants" data-schema="18" data-notes="4">
+        <span class="clabel">Venue or city spelled two ways</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:40.0%"></span><span class="cn">18</span></span><span class="brow"><span class="cbar n" style="width:8.9%"></span><span class="cn">4</span></span></span>
+      </div>
+      <div class="crow" data-cause="sql_failed" data-schema="5" data-notes="10">
+        <span class="clabel">SQL failed or timed out</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:11.1%"></span><span class="cn">5</span></span><span class="brow"><span class="cbar n" style="width:22.2%"></span><span class="cn">10</span></span></span>
+      </div>
+      <div class="crow" data-cause="answered_unanswerable" data-schema="9" data-notes="6">
+        <span class="clabel">Answered the unanswerable</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:20.0%"></span><span class="cn">9</span></span><span class="brow"><span class="cbar n" style="width:13.3%"></span><span class="cn">6</span></span></span>
+      </div>
+      <div class="crow" data-cause="rest" data-schema="31" data-notes="11">
+        <span class="clabel">Everything else (8 smaller causes)</span>
+        <span class="cbars"><span class="brow"><span class="cbar s" style="width:68.9%"></span><span class="cn">31</span></span><span class="brow"><span class="cbar n" style="width:24.4%"></span><span class="cn">11</span></span></span>
+      </div>
+      </div>
+    </div>
+    <p class="note">Counts are wrong answers across all three models (450 answers per prompt mode). Notes removed most of the mechanical causes (super over winners 9 to 0, venue spellings 18 to 4, over range 27 to 9) but barely moved ties (16 to 14), and SQL failures went up (5 to 10), mostly in qwen. Labels come from rules plus a read of the SQL, so a few borderline cases could be argued either way.</p>
   </section>
 
   <section aria-labelledby="val-h">

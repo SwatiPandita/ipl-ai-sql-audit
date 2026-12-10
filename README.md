@@ -145,6 +145,23 @@ A third model from a different family, qwen3.8-27b (Alibaba), showed the same pa
 
 Small groups (2 to 7 questions), so read these as directions, not precise rates. Full table in `results/summary.md`.
 
+**What the wrong answers got wrong.** Every wrong answer (286 across the six runs) has a root cause in the `root_cause` column of `results/scored/*.csv`, assigned by reading its SQL against the verified SQL (`src/label_causes.py`, one cause per answer).
+
+![What the wrong answers got wrong](results/charts/root_causes.png)
+
+| Cause | Wrong answers | Schema only | With notes |
+|---|---:|---:|---:|
+| Wides, no-balls or byes mishandled | 64 | 45 | 19 |
+| Over range wrong (0-based overs) | 36 | 27 | 9 |
+| Wrong grouping or join | 36 | 24 | 12 |
+| Tie: returned one of two teams | 30 | 16 | 14 |
+| Wrong dismissals counted | 26 | 18 | 8 |
+| Venue or city spelled two ways | 22 | 18 | 4 |
+| SQL failed or timed out | 15 | 5 | 10 |
+| Answered the unanswerable | 15 | 9 | 6 |
+
+The notes removed most of the mechanical causes (super over winners 9 to 0, name variants 18 to 4, over range 27 to 9) but barely moved ties (16 to 14), and SQL failures went up (5 to 10), mostly in qwen, whose longer queries more often timed out or used a column that does not exist. The full table is in `results/summary.md`.
+
 **Consistency.** At temperature 0, the schema-only runs were very stable (1 to 2 questions changed between attempts). With the data dictionary, 6 to 9 questions were right on some attempts and wrong on others.
 
 ### Three failures worth showing
@@ -208,7 +225,7 @@ FROM matches WHERE eliminator IS NOT NULL
 
 ```bash
 pip install -r requirements.txt pytest
-python -m pytest -q          # 16 checks: SQL extraction, answer matching, validator rules, question bank, README numbers
+python -m pytest -q          # 18 checks: SQL extraction, answer matching, validator rules, question bank, README numbers
 python src/analyze.py        # rebuilds results/summary.md from the committed results
 ```
 
@@ -260,6 +277,7 @@ After scoring, open `results/scored/<run>.csv`, read each `silent_wrong` row and
 │   ├── run_llm.py             asks the model, extracts and runs its SQL
 │   ├── validator.py           warning flags that do not use the correct answer
 │   ├── score.py               compares with gold, assigns outcomes
+│   ├── label_causes.py        fills the root_cause column for every wrong answer
 │   └── analyze.py             summary tables and charts
 ├── tests/test_pipeline.py     checks that need no API key or database
 ├── results/                   runs/, scored/, charts/, summary.md (created when you run)
@@ -272,6 +290,8 @@ After scoring, open `results/scored/<run>.csv`, read each `silent_wrong` row and
 - The gold answers follow stated definitions (for example, season = calendar year, teams as recorded unless the question says otherwise). Some questions have reasonable alternative readings; accepted alternatives are listed in `alt_sql`.
 - The validator rules were written by someone who knows where the traps are, so its catch rate here is an upper bound. On a new dataset it would need new rules.
 - Results depend on the prompt. The prompt is in `src/common.py` and is the same for every model.
-- Two models from one family, run once on one date (December 2026). Other models may fail differently.
+- Three models from two families (gpt-oss 20b and 120b, qwen3.8-27b), 3 attempts each at temperature 0, on one date (December 2026). Other models may fail differently. At temperature 0 the attempts are close to copies of each other, so 150 answers per run is not 150 independent trials; the intervals are computed over the 50 questions for that reason.
+- Scoring is strict about format in at least one case: on D02 (busiest month), gpt-oss-20b with notes answered "April" three times where the verified answer is `04`. The value is the same, but it is scored as wrong. Counting those would move that run from 79% to 81%. The published numbers keep the scorer's result.
+- Root-cause labels come from rules plus reading the SQL, one cause per answer. Some answers have more than one mistake, and another reader might label a few differently.
 - Scoring is strict on ties: a single team returned where two are level (D05, B09) counts as wrong.
 - The data dictionary was written by the same person who wrote the questions, so it may describe the traps more directly than a typical team's documentation would.

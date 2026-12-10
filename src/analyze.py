@@ -16,6 +16,7 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, SCORED_DIR  # noqa: E402
+from label_causes import CAUSES, SHORT  # noqa: E402
 from validator import FLAG_TEXT  # noqa: E402
 
 CHARTS = os.path.join(ROOT, "results", "charts")
@@ -196,6 +197,45 @@ def chart_headline(df, path):
     return True
 
 
+def cause_lines(df):
+    """What went wrong in each wrong answer, from the root_cause column (src/label_causes.py)."""
+    w = df[(df["is_wrong"] == 1) & (df["root_cause"] != "")]
+    if not len(w):
+        return []
+    cnt = w.groupby("root_cause").size().sort_values(ascending=False)
+    lines = ["", "## Root causes of wrong answers", "",
+             f"{len(w)} wrong answers across all runs, each given one cause by reading its SQL "
+             "against the verified SQL (`src/label_causes.py`).", "",
+             "| Cause | What went wrong | Wrong answers | Share | Schema only | With notes |",
+             "|---|---|---:|---:|---:|---:|"]
+    for cause, n in cnt.items():
+        sub = w[w["root_cause"] == cause]
+        lines.append(f"| {cause} | {CAUSES.get(cause, '')} | {n} | {pct(n / len(w))} | "
+                     f"{(sub['mode'] == 'schema').sum()} | {(sub['mode'] == 'notes').sum()} |")
+    return lines
+
+
+def chart_causes(df, path):
+    w = df[(df["is_wrong"] == 1) & (df["root_cause"] != "")]
+    if not len(w):
+        return False
+    cnt = w.groupby("root_cause").size().sort_values()
+    fig, ax = plt.subplots(figsize=(8, 0.9 + 0.38 * len(cnt)))
+    ys = list(range(len(cnt)))
+    ax.barh(ys, cnt.values, color=SERIES[0], height=0.62)
+    for y, v in zip(ys, cnt.values):
+        ax.text(v + 1, y, f"{v}", va="center", fontsize=9, color=TEXT)
+    ax.set_yticks(ys, [SHORT.get(c, c) for c in cnt.index], fontsize=9, color=TEXT)
+    ax.set_xlim(0, cnt.max() * 1.12)
+    ax.set_xlabel("Wrong answers (all runs)", color=MUTED)
+    ax.set_title("What the wrong answers got wrong", loc="left", color=TEXT, fontweight="bold")
+    style(ax)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200, facecolor="white")
+    plt.close(fig)
+    return True
+
+
 def chart_outcomes(df, tags, path):
     order = ["correct", "correct_refusal", "silent_wrong", "hallucinated", "sql_error",
              "false_refusal", "no_sql"]
@@ -273,6 +313,7 @@ def main():
 
     lines += uncertainty_lines(df, tags)
     lines += trap_lines(df)
+    lines += cause_lines(df)
 
     flags = df[df["flags"] != ""].assign(flag=lambda x: x["flags"].str.split(";")).explode("flag")
     if len(flags):
@@ -298,6 +339,8 @@ def main():
 
     chart_by_category(df, tags, os.path.join(CHARTS, "accuracy_by_category.png"))
     chart_outcomes(df, tags, os.path.join(CHARTS, "outcomes.png"))
+    if chart_causes(df, os.path.join(CHARTS, "root_causes.png")):
+        lines += ["", "![Root causes](charts/root_causes.png)"]
     if chart_headline(df, os.path.join(CHARTS, "headline.png")):
         lines += ["", "![Documentation vs model size](charts/headline.png)"]
     lines += ["", "![Accuracy by question type](charts/accuracy_by_category.png)", "",
